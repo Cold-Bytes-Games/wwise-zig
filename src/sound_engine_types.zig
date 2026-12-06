@@ -208,17 +208,17 @@ pub const AkOutputSettings = extern struct {
         const device_shareset_cstr = try zig.toCString(allocator, device_shareset);
         defer allocator.free(device_shareset_cstr);
 
-        c.WWISEC_AkOutputSettings_Init(&raw_output_settings, device_shareset_cstr, optional_args.id_device, optional_args.channel_config.toC(), @intFromEnum(optional_args.panning));
+        c.WWISEC_AkOutputSettings_Init(&raw_output_settings, device_shareset_cstr, optional_args.id_device, optional_args.channel_config.toC(), @backingInt(optional_args.panning));
 
         return fromC(raw_output_settings);
     }
 
     pub inline fn fromC(value: c.WWISEC_AkOutputSettings) AkOutputSettings {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkOutputSettings, value);
     }
 
     pub inline fn toC(self: AkOutputSettings) c.WWISEC_AkOutputSettings {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AkOutputSettings, self);
     }
 
     comptime {

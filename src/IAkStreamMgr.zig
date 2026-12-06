@@ -219,12 +219,12 @@ pub const AkDeviceData = extern struct {
 };
 
 pub const NativeAkStreamRecord = extern struct {
-    stream_id: u32 = 0,
+    stream_id: u32 align(4) = 0,
     device_id: typedefs.AkDeviceID = 0,
     stream_name: [AK_MONITOR_STREAMNAME_MAXLENGTH]platform_types.AkUtf16,
     id_file: typedefs.AkFileID = constants.AK_INVALID_FILE_ID,
     string_size: u32 = 0,
-    file_size: u64 = 0,
+    file_size: u64 align(4) = 0,
     is_auto_stream: bool = false,
     is_caching_stream: bool = false,
 
@@ -568,7 +568,7 @@ pub const IAkStdStream = opaque {
             c.WWISEC_AK_IAkStdStream_SetPosition(
                 @ptrCast(self),
                 in_move_offset,
-                @intFromEnum(in_move_method),
+                @backingInt(in_move_method),
             ),
         );
     }
@@ -582,11 +582,11 @@ pub const IAkStdStream = opaque {
     }
 
     pub fn getStatus(self: *IAkStdStream) AkStmStatus {
-        return @enumFromInt(c.WWISEC_AK_IAkStdStream_GetStatus(@ptrCast(self)));
+        return @fromBackingInt(@intCast(c.WWISEC_AK_IAkStdStream_GetStatus(@ptrCast(self))));
     }
 
     pub fn waitForPendingOperation(self: *IAkStdStream) AkStmStatus {
-        return @enumFromInt(c.WWISEC_AK_IAkStdStream_WaitForPendingOperation(@ptrCast(self)));
+        return @fromBackingInt(@intCast(c.WWISEC_AK_IAkStdStream_WaitForPendingOperation(@ptrCast(self))));
     }
 
     pub fn createInstance(instance: *anyopaque, function_table: *const FunctionTable) *IAkStdStream {
@@ -698,7 +698,7 @@ pub const IAkAutoStream = opaque {
             c.WWISEC_AK_IAkAutoStream_SetPosition(
                 @ptrCast(self),
                 in_move_offset,
-                @intFromEnum(in_move_method),
+                @backingInt(in_move_method),
             ),
         );
     }

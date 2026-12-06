@@ -54,7 +54,7 @@ pub const InitSettings = extern struct {
 
 pub fn getStats(in_type: Type) Stats {
     var result: Stats = .{};
-    c.WWISEC_AK_TempAlloc_GetStats(@intFromEnum(in_type), @ptrCast(&result));
+    c.WWISEC_AK_TempAlloc_GetStats(@backingInt(in_type), @ptrCast(&result));
     return result;
 }
 
@@ -65,5 +65,5 @@ pub fn dumpTempAllocsToFile(fallback_allocator: std.mem.Allocator, in_type: Type
     const raw_filename = try zig.toOSChar(allocator, filename);
     defer allocator.free(raw_filename);
 
-    c.WWISEC_AK_TempAlloc_DumpTempAllocsToFile(@intFromEnum(in_type), raw_filename);
+    c.WWISEC_AK_TempAlloc_DumpTempAllocsToFile(@backingInt(in_type), raw_filename);
 }

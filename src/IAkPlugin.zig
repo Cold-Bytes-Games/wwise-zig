@@ -82,7 +82,7 @@ pub const IAkGlobalPluginContext = opaque {
         return zig.handleAkResult(
             c.WWISEC_AK_IAkGlobalPluginContext_RegisterPlugin(
                 @ptrCast(self),
-                @intFromEnum(in_type),
+                @backingInt(in_type),
                 in_company_id,
                 in_plugin_id,
                 @ptrCast(in_create_func),
@@ -112,7 +112,7 @@ pub const IAkGlobalPluginContext = opaque {
         return zig.handleAkResult(
             c.WWISEC_AK_IAkGlobalPluginContext_RegisterGlobalCallback(
                 @ptrCast(self),
-                @intFromEnum(in_type),
+                @backingInt(in_type),
                 in_company_id,
                 in_plugin_id,
                 @ptrCast(in_callback),
@@ -164,7 +164,7 @@ pub const IAkGlobalPluginContext = opaque {
                 in_value,
                 optional_args.game_object_id,
                 optional_args.value_change_duration,
-                @intFromEnum(optional_args.fade_curve),
+                @backingInt(optional_args.fade_curve),
                 optional_args.bypass_internal_value_interpolation,
             ),
         );
@@ -185,7 +185,7 @@ pub const IAkGlobalPluginContext = opaque {
                 @ptrCast(self),
                 in_bus_id,
                 in_bus_object_id,
-                @intFromEnum(in_type),
+                @backingInt(in_type),
                 in_company_id,
                 in_plugin_id,
                 in_data,
@@ -401,7 +401,7 @@ pub const IAkGlobalPluginContext = opaque {
 
     pub fn getPluginService(self: *const IAkGlobalPluginContext, in_plugin_service: AkPluginServiceType) ?*IAkPluginService {
         return @ptrCast(
-            c.WWISEC_AK_IAkGlobalPluginContext_GetPluginService(@ptrCast(self), @intFromEnum(in_plugin_service)),
+            c.WWISEC_AK_IAkGlobalPluginContext_GetPluginService(@ptrCast(self), @backingInt(in_plugin_service)),
         );
     }
 

@@ -1,8 +1,8 @@
 const std = @import("std");
 const builtin = @import("builtin");
 
-const StaticPluginStep = @import("build/StaticPluginStep.zig");
-const GenerateWwiseIDStep = @import("build/GenerateWwiseIDStep.zig");
+const StaticPluginBuilder = @import("build/StaticPluginBuilder.zig");
+const WwiseIDBuilder = @import("build/WwiseIDBuilder.zig");
 
 const WwisePlatform = @import("src/wwise_platform.zig").WwisePlatform;
 
@@ -34,7 +34,7 @@ pub const WwiseBuildOptions = struct {
     }
 };
 
-const CppFlags: []const []const u8 = &.{ "-std=c++17", "-Wall", "-Wpedantic", "-fno-sanitize=alignment" };
+const CPP_FLAGS: []const []const u8 = &.{ "-std=c++17", "-Wall", "-Wpedantic", "-fno-sanitize=alignment" };
 
 pub fn build(b: *std.Build) !void {
     const target = b.standardTargetOptions(.{});
@@ -91,18 +91,14 @@ pub fn build(b: *std.Build) !void {
     });
     wwise_c.root_module.addCSourceFile(.{
         .file = b.path("bindings/WwiseC.cpp"),
-        .flags = CppFlags,
+        .flags = CPP_FLAGS,
     });
     wwise_c.root_module.addIncludePath(b.path("bindings"));
 
-    const static_plugin_step = StaticPluginStep.create(b, .{ .static_plugins = wwise_build_options.static_plugins });
+    const static_plugin_builder = try StaticPluginBuilder.create(b, .{ .static_plugins = wwise_build_options.static_plugins });
     wwise_c.root_module.addCSourceFile(.{
-        .file = .{
-            .generated = .{
-                .file = &static_plugin_step.output_file,
-            },
-        },
-        .flags = CppFlags,
+        .file = static_plugin_builder.file_path,
+        .flags = CPP_FLAGS,
     });
 
     for (wwise_build_options.static_plugins) |static_plugin| {
@@ -328,7 +324,7 @@ pub const GenerateWwiseIDModuleOptions = struct {
 };
 
 pub fn generateWwiseIDModule(b: *std.Build, wwise_id_file_path: []const u8, wwise_zig_module: *std.Build.Module, options: GenerateWwiseIDModuleOptions) *std.Build.Module {
-    const generate_id_module_step = GenerateWwiseIDStep.create(b, .{
+    const generate_id_module_step = try WwiseIDBuilder.create(b, .{
         .id_file_path = wwise_id_file_path,
     });
 
@@ -337,11 +333,7 @@ pub fn generateWwiseIDModule(b: *std.Build, wwise_id_file_path: []const u8, wwis
     }
 
     const id_module = b.createModule(.{
-        .root_source_file = .{
-            .generated = .{
-                .file = &generate_id_module_step.output_file,
-            },
-        },
+        .root_source_file = generate_id_module_step.file_path,
         .imports = &.{
             .{ .name = "wwise-zig", .module = wwise_zig_module },
         },
@@ -460,11 +452,11 @@ fn handleDefaultWwiseSystems(b: *std.Build, module: *std.Build.Module, wwise_bui
     if (wwise_build_options.useDefaultIoHooks()) {
         module.addCSourceFile(.{
             .file = lazyPathAbsolute(b.fmt("{s}/samples/SoundEngine/Common/AkMultipleFileLocation.cpp", .{wwise_build_options.wwise_sdk_path})),
-            .flags = CppFlags,
+            .flags = CPP_FLAGS,
         });
         module.addCSourceFile(.{
             .file = lazyPathAbsolute(b.fmt("{s}/samples/SoundEngine/Common/AkGeneratedSoundBanksResolver.cpp", .{wwise_build_options.wwise_sdk_path})),
-            .flags = CppFlags,
+            .flags = CPP_FLAGS,
         });
     }
 
@@ -472,7 +464,7 @@ fn handleDefaultWwiseSystems(b: *std.Build, module: *std.Build.Module, wwise_bui
         module.addCMacro("WWISEC_INCLUDE_DEFAULT_IO_HOOK_DEFERRED", &.{});
         module.addCSourceFile(.{
             .file = lazyPathAbsolute(b.fmt("{s}/samples/SoundEngine/{s}/AkDefaultIOHookDeferred.cpp", .{ wwise_build_options.wwise_sdk_path, platform_name })),
-            .flags = CppFlags,
+            .flags = CPP_FLAGS,
         });
     }
 
@@ -484,18 +476,18 @@ fn handleDefaultWwiseSystems(b: *std.Build, module: *std.Build.Module, wwise_bui
         module.addCMacro("WWISEC_USE_DEFAULT_JOB_WORKER", &.{});
         module.addCSourceFile(.{
             .file = lazyPathAbsolute(b.fmt("{s}/samples/SoundEngine/Common/AkJobWorkerMgr.cpp", .{wwise_build_options.wwise_sdk_path})),
-            .flags = CppFlags,
+            .flags = CPP_FLAGS,
         });
     }
 
     if (wwise_build_options.useFilePackageIO()) {
         module.addCSourceFile(.{
             .file = lazyPathAbsolute(b.fmt("{s}/samples/SoundEngine/Common/AkFilePackage.cpp", .{wwise_build_options.wwise_sdk_path})),
-            .flags = CppFlags,
+            .flags = CPP_FLAGS,
         });
         module.addCSourceFile(.{
             .file = lazyPathAbsolute(b.fmt("{s}/samples/SoundEngine/Common/AkFilePackageLUT.cpp", .{wwise_build_options.wwise_sdk_path})),
-            .flags = CppFlags,
+            .flags = CPP_FLAGS,
         });
     }
 }

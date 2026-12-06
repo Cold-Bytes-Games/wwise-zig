@@ -265,7 +265,7 @@ pub const IAkLowLevelIOHook = opaque {
 
         return zig.handleAkResult(c.WWISEC_AK_StreamMgr_IAkLowLevelIOHook_OutputSearchedPaths(
             @ptrCast(self),
-            @intFromEnum(in_result),
+            @backingInt(in_result),
             @ptrCast(@alignCast(&native_file_open)),
             out_searched_path,
             in_path_size,

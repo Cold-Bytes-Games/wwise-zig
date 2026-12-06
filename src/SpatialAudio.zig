@@ -431,7 +431,7 @@ pub fn queryDiffractionPaths(
 
 pub fn setTransmissionOperation(in_operation: AkTransmissionOperation) zig.WwiseError!void {
     return zig.handleAkResult(
-        c.WWISEC_AK_SpatialAudio_SetTransmissionOperation(@intFromEnum(in_operation)),
+        c.WWISEC_AK_SpatialAudio_SetTransmissionOperation(@backingInt(in_operation)),
     );
 }
 

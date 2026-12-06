@@ -210,7 +210,7 @@ pub fn open(in_game_object_id: typedefs.AkGameObjectID, optional_args: OpenOptio
         @intCast(optional_args.flags.toC()),
         @ptrCast(optional_args.callback),
         optional_args.cookie,
-        @intFromEnum(optional_args.dynamic_sequence_type),
+        @backingInt(optional_args.dynamic_sequence_type),
     );
 }
 
@@ -230,7 +230,7 @@ pub fn play(in_playing_id: typedefs.AkPlayingID, optional_args: PlayOptionalArgs
         c.WWISEC_AK_SoundEngine_DynamicSequence_Play(
             in_playing_id,
             optional_args.transition_duration,
-            @intFromEnum(optional_args.fade_curve),
+            @backingInt(optional_args.fade_curve),
         ),
     );
 }
@@ -245,7 +245,7 @@ pub fn pause(in_playing_id: typedefs.AkPlayingID, optional_args: PauseOptionalAr
         c.WWISEC_AK_SoundEngine_DynamicSequence_Pause(
             in_playing_id,
             optional_args.transition_duration,
-            @intFromEnum(optional_args.fade_curve),
+            @backingInt(optional_args.fade_curve),
         ),
     );
 }
@@ -260,7 +260,7 @@ pub fn @"resume"(in_playing_id: typedefs.AkPlayingID, optional_args: ResumeOptio
         c.WWISEC_AK_SoundEngine_DynamicSequence_Resume(
             in_playing_id,
             optional_args.transition_duration,
-            @intFromEnum(optional_args.fade_curve),
+            @backingInt(optional_args.fade_curve),
         ),
     );
 }
@@ -275,7 +275,7 @@ pub fn stop(in_playing_id: typedefs.AkPlayingID, optional_args: StopOptionalArgs
         c.WWISEC_AK_SoundEngine_DynamicSequence_Stop(
             in_playing_id,
             optional_args.transition_duration,
-            @intFromEnum(optional_args.fade_curve),
+            @backingInt(optional_args.fade_curve),
         ),
     );
 }

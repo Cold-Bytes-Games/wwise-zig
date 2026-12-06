@@ -18,7 +18,7 @@ const ErrorSet = error{
 };
 
 pub fn cmdSize(in_cmd_id: command_types.AkCommand) usize {
-    return c.AK_CommandBuffer_CmdSize(@intFromEnum(in_cmd_id));
+    return c.AK_CommandBuffer_CmdSize(@backingInt(in_cmd_id));
 }
 
 pub fn cmdSizeType(comptime CommandType: type) usize {
@@ -69,11 +69,11 @@ pub fn destroy(self: CommandBuffer) void {
 }
 
 pub fn addRaw(self: CommandBuffer, in_cmd_id: command_types.AkCommand) ?*align(4) anyopaque {
-    return @alignCast(c.AK_CommandBuffer_Add(self.header.toC(), @intFromEnum(in_cmd_id)));
+    return @alignCast(c.AK_CommandBuffer_Add(self.header.toC(), @backingInt(in_cmd_id)));
 }
 
 pub fn add(self: CommandBuffer, comptime T: type) ErrorSet!*align(4) T {
-    const result = c.AK_CommandBuffer_Add(self.header.toC(), @intFromEnum(T.COMMAND_TYPE));
+    const result = c.AK_CommandBuffer_Add(self.header.toC(), @backingInt(T.COMMAND_TYPE));
     if (result == null) {
         return ErrorSet.CommandBufferFull;
     }
@@ -86,8 +86,9 @@ pub fn stringSize(str: [*:0]const u8) usize {
 }
 
 pub fn addString(self: CommandBuffer, fallback_allocator: std.mem.Allocator, str: []const u8) ErrorSet![*:0]u8 {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_name = try zig.toCString(allocator, str);
     defer allocator.free(raw_name);

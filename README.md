@@ -146,8 +146,9 @@ You can customize the size allocated by modifying the `string_stack_size` when i
 Each function that handle strings looks similar to this: 
 ```zig
 pub fn dumpToFile(fallback_allocator: std.mem.Allocator, filename: []const u8) !void {
+    var stack: [AK.zig.string_stack_size]u8 = 0,
     var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var allocator = stack_char_allocator.allocator();
 
     const filename_oschar = try zig.toOSChar(allocator, filename);
     defer allocator.free(filename_oschar);

@@ -21,11 +21,11 @@ pub const AkJobMgrSettings = extern struct {
     pub const FuncRequestJobWorker = c.WWISEC_AkJobMgrSettings_FuncRequestJobWorker;
 
     pub inline fn fromC(value: c.WWISEC_AkJobMgrSettings) AkJobMgrSettings {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkJobMgrSettings, value);
     }
 
     pub inline fn toC(self: AkJobMgrSettings) c.WWISEC_AkJobMgrSettings {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AkJobMgrSettings, self);
     }
 
     comptime {
@@ -100,7 +100,7 @@ pub const AkInitSettings = struct {
             .bgm_callback = @ptrCast(value.BGMCallback),
             .bgm_callback_cookie = value.BGMCallbackCookie,
             .plugin_dll_path = if (value.szPluginDLLPath != null) try zig.fromOSChar(allocator, value.szPluginDLLPath) else null,
-            .floor_plane = @enumFromInt(value.eFloorPlane),
+            .floor_plane = @fromBackingInt(@intCast(value.eFloorPlane)),
             .game_units_to_meters = value.fGameUnitsToMeters,
             .bank_read_buffer_size = value.uBankReadBufferSize,
             .debug_out_of_range_limit = value.fDebugOutOfRangeLimit,
@@ -131,7 +131,7 @@ pub const AkInitSettings = struct {
             .BGMCallback = @ptrCast(self.bgm_callback),
             .BGMCallbackCookie = self.bgm_callback_cookie,
             .szPluginDLLPath = if (self.plugin_dll_path != null) @ptrCast(try zig.toOSChar(allocator, self.plugin_dll_path.?)) else null,
-            .eFloorPlane = @intFromEnum(self.floor_plane),
+            .eFloorPlane = @backingInt(self.floor_plane),
             .fGameUnitsToMeters = self.game_units_to_meters,
             .uBankReadBufferSize = self.bank_read_buffer_size,
             .fDebugOutOfRangeLimit = self.debug_out_of_range_limit,
@@ -458,7 +458,7 @@ pub const Android_AkAudioPath = enum(zig.DefaultEnumType) {
     low_latency = c.WWISEC_Android_AkAudioPath_AkAudioPath_LowLatency,
     exclusive = c.WWISEC_Android_AkAudioPath_AkAudioPath_Exclusive,
 
-    pub const default: Android_AkAudioPath = @enumFromInt(c.WWISEC_Android_AkAudioPath_AkAudioPath_Default);
+    pub const default: Android_AkAudioPath = @fromBackingInt(@intCast(c.WWISEC_Android_AkAudioPath_AkAudioPath_Default));
 };
 
 pub const ANDROID_AkPlatformInitSettings = extern struct {

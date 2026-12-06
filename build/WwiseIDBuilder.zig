@@ -1,75 +1,21 @@
 const std = @import("std");
-const Step = std.Build.Step;
 
-const GenerateWwiseIDStep = @This();
+step: *std.Build.Step.WriteFile,
+file_path: std.Build.LazyPath,
 
-step: Step,
-output_file: std.Build.GeneratedFile,
-id_file_path: []const u8,
-
-pub const base_id: Step.Id = .custom;
+const WwiseIDBuilder = @This();
 
 pub const Options = struct {
     id_file_path: []const u8,
 };
 
-pub fn create(owner: *std.Build, options: Options) *GenerateWwiseIDStep {
-    const self = owner.allocator.create(GenerateWwiseIDStep) catch @panic("OOM");
+const NAMESPACE_KEYWORD = "namespace";
+const AK_UNIQUE_ID_KEYWORD = "AkUniqueID";
+const SPACE_COUNT = 4;
+const OUTPUT_FILE_NAME = "wwise-ids.zig";
 
-    self.* = .{
-        .step = Step.init(.{
-            .id = base_id,
-            .name = "Generate Wwise ID Zig module",
-            .owner = owner,
-            .makeFn = make,
-            .first_ret_addr = @returnAddress(),
-        }),
-        .id_file_path = options.id_file_path,
-        .output_file = .{ .step = &self.step },
-    };
-
-    return self;
-}
-
-const NamespaceKeyword = "namespace";
-const AkUniqueIDKeyword = "AkUniqueID";
-const SpaceCount = 4;
-
-pub fn writeIndent(writer: *std.Io.Writer, indent_factor: usize) !void {
-    const spaces_to_insert = indent_factor * SpaceCount;
-    _ = try writer.writeSplat(&.{" "}, spaces_to_insert);
-}
-
-fn make(step: *Step, make_options: std.Build.Step.MakeOptions) !void {
-    _ = make_options;
-
-    const b = step.owner;
-    const self: *GenerateWwiseIDStep = @fieldParentPtr("step", step);
-    const gpa = b.allocator;
-    const arena = b.allocator;
-
-    var manifest = b.graph.cache.obtain();
-    defer manifest.deinit();
-
-    // Random bytes to make GenerateWwiseIDStep unique. Refresh this with new
-    // random bytes when GenerateWwiseIDStep implementation is modified in a
-    // non-backwards-compatible way.
-    manifest.hash.add(@as(u32, 0xc01db1e6));
-
-    const full_input_file_path = try std.fs.path.resolve(gpa, &.{self.id_file_path});
-    defer gpa.free(full_input_file_path);
-
-    _ = try manifest.addFile(full_input_file_path, null);
-
-    const output_file_name = "wwise-ids.zig";
-
-    if (try step.cacheHit(&manifest)) {
-        const digest = manifest.final();
-        self.output_file.path = try b.cache_root.join(arena, &.{
-            "o", &digest, output_file_name,
-        });
-        return;
-    }
+pub fn create(b: *std.Build, options: Options) !WwiseIDBuilder {
+    const full_input_file_path = b.pathResolve(&.{options.id_file_path});
 
     const input_file = try std.fs.cwd().openFile(full_input_file_path, .{});
     defer input_file.close();
@@ -78,9 +24,10 @@ fn make(step: *Step, make_options: std.Build.Step.MakeOptions) !void {
     var file_reader = input_file.reader(read_buffer[0..]);
     var reader = &file_reader.interface;
 
-    var allocating_writer = std.Io.Writer.Allocating.init(gpa);
-    defer allocating_writer.deinit();
-    var writer = &allocating_writer.writer;
+    var output_allocating_writer = std.Io.Writer.Allocating.init(b.allocator);
+    defer output_allocating_writer.deinit();
+
+    const writer = &output_allocating_writer.writer;
 
     var indent_factor: usize = 0;
 
@@ -99,14 +46,14 @@ fn make(step: *Step, make_options: std.Build.Step.MakeOptions) !void {
             }
         }
 
-        const namespace_index_opt = std.mem.indexOf(u8, line, NamespaceKeyword);
+        const namespace_index_opt = std.mem.indexOf(u8, line, NAMESPACE_KEYWORD);
         if (namespace_index_opt) |namespace_index| {
             const comment_index_opt = std.mem.indexOf(u8, line, "//");
             if (comment_index_opt != null) {
                 continue;
             }
 
-            var start_name_index = namespace_index + NamespaceKeyword.len + 1;
+            var start_name_index = namespace_index + NAMESPACE_KEYWORD.len + 1;
             while (start_name_index < line.len and (line[start_name_index] == ' ' or line[start_name_index] == '\t')) {
                 start_name_index += 1;
             }
@@ -132,9 +79,9 @@ fn make(step: *Step, make_options: std.Build.Step.MakeOptions) !void {
             indent_factor += 1;
         }
 
-        const unique_id_index_opt = std.mem.indexOf(u8, line, AkUniqueIDKeyword);
+        const unique_id_index_opt = std.mem.indexOf(u8, line, AK_UNIQUE_ID_KEYWORD);
         if (unique_id_index_opt) |unique_id_index| {
-            var start_name_index = unique_id_index + AkUniqueIDKeyword.len + 1;
+            var start_name_index = unique_id_index + AK_UNIQUE_ID_KEYWORD.len + 1;
             while (start_name_index < line.len and (line[start_name_index] == ' ' or line[start_name_index] == '\t')) {
                 start_name_index += 1;
             }
@@ -172,23 +119,14 @@ fn make(step: *Step, make_options: std.Build.Step.MakeOptions) !void {
 
     try writer.flush();
 
-    const digest = manifest.final();
-
-    const sub_path = try std.fs.path.join(arena, &.{ "o", &digest, output_file_name });
-    const sub_path_dirname = std.fs.path.dirname(sub_path).?;
-
-    b.cache_root.handle.makePath(sub_path_dirname) catch |err| {
-        return step.fail("unable to make path '{f}{s}': {s}", .{
-            b.cache_root, sub_path_dirname, @errorName(err),
-        });
+    const write_file_step = b.addWriteFiles();
+    return .{
+        .step = write_file_step,
+        .file_path = write_file_step.add(OUTPUT_FILE_NAME, output_allocating_writer.written()),
     };
+}
 
-    b.cache_root.handle.writeFile(.{ .sub_path = sub_path, .data = allocating_writer.written() }) catch |err| {
-        return step.fail("unable to write file '{f}{s}': {s}", .{
-            b.cache_root, sub_path, @errorName(err),
-        });
-    };
-
-    self.output_file.path = try b.cache_root.join(arena, &.{sub_path});
-    try manifest.writeManifest();
+fn writeIndent(writer: *std.Io.Writer, indent_factor: usize) !void {
+    const spaces_to_insert = indent_factor * SPACE_COUNT;
+    _ = try writer.writeSplat(&.{" "}, spaces_to_insert);
 }

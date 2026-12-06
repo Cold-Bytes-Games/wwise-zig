@@ -11,8 +11,8 @@ pub const AkCommSettings = extern struct {
     ports: Ports = .{},
     comm_system: AkCommSystem = .socket,
     init_system_lib: bool = false,
-    app_network_name: [AK_COMM_SETTINGS_MAX_STRING_SIZE]u8 = [_]u8{0} ** AK_COMM_SETTINGS_MAX_STRING_SIZE,
-    comm_proxy_server_url: [AK_COMM_SETTINGS_MAX_URL_SIZE]u8 = [_]u8{0} ** AK_COMM_SETTINGS_MAX_URL_SIZE,
+    app_network_name: [AK_COMM_SETTINGS_MAX_STRING_SIZE]u8 = @splat(0),
+    comm_proxy_server_url: [AK_COMM_SETTINGS_MAX_URL_SIZE]u8 = @splat(0),
 
     pub const AkCommSystem = enum(zig.DefaultEnumType) {
         socket,

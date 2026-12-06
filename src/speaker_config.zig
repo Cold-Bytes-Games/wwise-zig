@@ -684,7 +684,7 @@ pub const AkChannelConfig = packed struct(u32) {
     }
 
     pub inline fn isValid(self: AkChannelConfig) bool {
-        return @intFromEnum(self.config_type) <= @intFromEnum(enums.AkChannelConfigType.objects) and (self.num_channels != 0 or self.config_type == .objects);
+        return @backingInt(self.config_type) <= @backingInt(enums.AkChannelConfigType.objects) and (self.num_channels != 0 or self.config_type == .objects);
     }
 
     pub inline fn removeLFE(self: AkChannelConfig) AkChannelConfig {

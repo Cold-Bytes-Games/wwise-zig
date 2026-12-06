@@ -84,8 +84,9 @@ pub fn isInitialized() bool {
 }
 
 pub fn init(fallback_allocator: std.mem.Allocator, init_settings_opt: ?*settings.AkInitSettings, platform_init_settings_opt: ?*settings.AkPlatformInitSettings) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const native_init_settings_ptr = blk: {
         if (init_settings_opt) |init_settings| {
@@ -159,12 +160,12 @@ pub fn getPanningRule(in_id_output: typedefs.AkOutputDeviceID) zig.WwiseError!en
         c.WWISEC_AK_SoundEngine_GetPanningRule(&raw_panning_rule, in_id_output),
     );
 
-    return @enumFromInt(raw_panning_rule);
+    return @fromBackingInt(@intCast(raw_panning_rule));
 }
 
 pub fn setPanningRule(in_panning_rule: enums.AkPanningRule, in_id_output: typedefs.AkOutputDeviceID) zig.WwiseError!void {
     return zig.handleAkResult(
-        c.WWISEC_AK_SoundEngine_SetPanningRule(@intFromEnum(in_panning_rule), in_id_output),
+        c.WWISEC_AK_SoundEngine_SetPanningRule(@backingInt(in_panning_rule), in_id_output),
     );
 }
 
@@ -221,7 +222,7 @@ pub fn getGlobalPluginContext() ?*IAkPlugin.IAkGlobalPluginContext {
 pub fn registerPlugin(in_type: enums.AkPluginType, in_company_id: u32, in_plugin_id: u32, in_create_func: IAkPlugin.AkCreatePluginCallback, in_create_param_func: IAkPlugin.AkCreateParamCallback) zig.WwiseError!void {
     return zig.handleAkResult(
         c.WWISEC_AK_SoundEngine_RegisterPlugin(
-            @intFromEnum(in_type),
+            @backingInt(in_type),
             in_company_id,
             in_plugin_id,
             @ptrCast(in_create_func),
@@ -253,7 +254,7 @@ pub fn registerPluginDLL(fallback_allocator: std.mem.Allocator, in_dll_name: []c
 }
 
 pub fn isPluginRegistered(in_type: enums.AkPluginType, in_company_id: u32, in_plugin_id: u32) bool {
-    return c.WWISEC_AK_SoundEngine_IsPluginRegistered(@intFromEnum(in_type), in_company_id, in_plugin_id);
+    return c.WWISEC_AK_SoundEngine_IsPluginRegistered(@backingInt(in_type), in_company_id, in_plugin_id);
 }
 
 pub const RegisterGlobalCallbackOptionalArgs = struct {
@@ -270,7 +271,7 @@ pub fn registerGlobalCallback(in_callback: callback_types.AkGlobalCallbackFunc, 
             @ptrCast(in_callback),
             @intCast(optional_args.location.toC()),
             optional_args.cookie,
-            @intFromEnum(optional_args.plugin_type),
+            @backingInt(optional_args.plugin_type),
             optional_args.company_id,
             optional_args.plugin_id,
         ),
@@ -452,10 +453,10 @@ pub fn executeActionOnEventID(in_event_id: typedefs.AkUniqueID, in_action_type: 
     return zig.handleAkResult(
         c.WWISEC_AK_SoundEngine_ExecuteActionOnEvent_ID(
             in_event_id,
-            @intFromEnum(in_action_type),
+            @backingInt(in_action_type),
             optional_args.game_object_id,
             optional_args.transition_duration,
-            @intFromEnum(optional_args.fade_curve),
+            @backingInt(optional_args.fade_curve),
             optional_args.playing_id,
         ),
     );
@@ -471,10 +472,10 @@ pub fn executeActionOnEventString(fallback_allocator: std.mem.Allocator, in_even
     return zig.handleAkResult(
         c.WWISEC_AK_SoundEngine_ExecuteActionOnEvent_String(
             raw_event_name,
-            @intFromEnum(in_action_type),
+            @backingInt(in_action_type),
             optional_args.game_object_id,
             optional_args.transition_duration,
-            @intFromEnum(optional_args.fade_curve),
+            @backingInt(optional_args.fade_curve),
             optional_args.playing_id,
         ),
     );
@@ -735,7 +736,7 @@ pub fn stopPlayingID(in_playing_id: typedefs.AkPlayingID, optional_args: StopPla
     return c.WWISEC_AK_SoundEngine_StopPlayingID(
         in_playing_id,
         optional_args.transition_duration,
-        @intFromEnum(optional_args.fade_curve),
+        @backingInt(optional_args.fade_curve),
     );
 }
 
@@ -746,10 +747,10 @@ pub const ExecuteActionOnPlayingIDOptionalArgs = struct {
 
 pub fn executeActionOnPlayingID(in_action_type: enums.AkActionOnEventType, in_playing_id: typedefs.AkPlayingID, optional_args: ExecuteActionOnPlayingIDOptionalArgs) void {
     c.WWISEC_AK_SoundEngine_ExecuteActionOnPlayingID(
-        @intFromEnum(in_action_type),
+        @backingInt(in_action_type),
         in_playing_id,
         optional_args.transition_duration,
-        @intFromEnum(optional_args.fade_curve),
+        @backingInt(optional_args.fade_curve),
     );
 }
 
@@ -778,7 +779,7 @@ pub fn sendPluginCustomGameData(
         c.WWISEC_AK_SoundEngine_SendPluginCustomGameData(
             in_bus_id,
             in_game_object_id,
-            @intFromEnum(in_type),
+            @backingInt(in_type),
             in_company_id,
             in_plugin_id,
             in_data,
@@ -842,7 +843,7 @@ pub fn setMultiplePositionsSoundPosition(in_game_object: typedefs.AkGameObjectID
             in_game_object,
             @ptrCast(positions),
             @truncate(positions.len),
-            @intFromEnum(optional_args.multi_position_type),
+            @backingInt(optional_args.multi_position_type),
             optional_args.flags.toC(),
         ),
     );
@@ -854,7 +855,7 @@ pub fn setMultiplePositionChannelEmitter(in_game_object: typedefs.AkGameObjectID
             in_game_object,
             @ptrCast(positions),
             @truncate(positions.len),
-            @intFromEnum(optional_args.multi_position_type),
+            @backingInt(optional_args.multi_position_type),
             optional_args.flags.toC(),
         ),
     );
@@ -893,8 +894,9 @@ pub const LoadBankOptionalArgs = struct {
 };
 
 pub fn loadBankString(fallback_allocator: std.mem.Allocator, in_bank_name: []const u8, optional_args: LoadBankOptionalArgs) zig.WwiseError!typedefs.AkBankID {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_bank_name = zig.toCString(allocator, in_bank_name) catch return zig.WwiseError.Fail;
     defer allocator.free(raw_bank_name);
@@ -902,7 +904,7 @@ pub fn loadBankString(fallback_allocator: std.mem.Allocator, in_bank_name: []con
     var out_bank_id: typedefs.AkBankID = constants.AK_INVALID_BANK_ID;
 
     try zig.handleAkResult(
-        c.WWISEC_AK_SoundEngine_LoadBank_String(raw_bank_name, &out_bank_id, @intFromEnum(optional_args.bank_type)),
+        c.WWISEC_AK_SoundEngine_LoadBank_String(raw_bank_name, &out_bank_id, @backingInt(optional_args.bank_type)),
     );
 
     return out_bank_id;
@@ -910,7 +912,7 @@ pub fn loadBankString(fallback_allocator: std.mem.Allocator, in_bank_name: []con
 
 pub fn loadBankID(in_bank_id: typedefs.AkBankID, optional_args: LoadBankOptionalArgs) zig.WwiseError!void {
     return zig.handleAkResult(
-        c.WWISEC_AK_SoundEngine_LoadBank_ID(in_bank_id, @intFromEnum(optional_args.bank_type)),
+        c.WWISEC_AK_SoundEngine_LoadBank_ID(in_bank_id, @backingInt(optional_args.bank_type)),
     );
 }
 
@@ -931,7 +933,7 @@ pub fn loadBankMemoryViewOutBankType(in_memory_bank: ?*const anyopaque, in_memor
         c.WWISEC_AK_SoundEngine_LoadBankMemoryView_OutBankType(in_memory_bank, in_memory_bank_size, out_bank_id, &raw_bank_type),
     );
 
-    out_bank_type.* = @enumFromInt(raw_bank_type);
+    out_bank_type.* = @fromBackingInt(@intCast(raw_bank_type));
 }
 
 pub fn loadBankMemoryCopy(in_memory_bank: ?*const anyopaque, in_memory_bank_size: u32) zig.WwiseError!typedefs.AkBankID {
@@ -951,7 +953,7 @@ pub fn loadBankMemoryCopyOutBankType(in_memory_bank: ?*anyopaque, in_memory_bank
         c.WWISEC_AK_SoundEngine_LoadBankMemoryCopy_OutBankType(in_memory_bank, in_memory_bank_size, out_bank_id, &raw_bank_type),
     );
 
-    out_bank_type.* = @enumFromInt(raw_bank_type);
+    out_bank_type.* = @fromBackingInt(@intCast(raw_bank_type));
 }
 
 pub fn decodeBank(in_memory_bank: ?*const anyopaque, in_memory_bank_size: u32, in_pool_for_decoded_bank: typedefs.AkMemPoolId, out_decoded_bank_ptr: *?*anyopaque, out_decoded_bank_size: u32) zig.WwiseError!void {
@@ -981,7 +983,7 @@ pub fn loadBankAsyncString(fallback_allocator: std.mem.Allocator, in_bank_name: 
             @ptrCast(in_bank_callback),
             in_cookie,
             &out_bank_id,
-            @intFromEnum(optional_args.bank_type),
+            @backingInt(optional_args.bank_type),
         ),
     );
     return out_bank_id;
@@ -993,7 +995,7 @@ pub fn loadBankAsyncID(in_bank_id: typedefs.AkBankID, in_bank_callback: callback
             in_bank_id,
             @ptrCast(in_bank_callback),
             in_cookie,
-            @intFromEnum(optional_args.bank_type),
+            @backingInt(optional_args.bank_type),
         ),
     );
 }
@@ -1027,7 +1029,7 @@ pub fn loadBankMemoryViewAsyncOutBankType(in_memory_bank: ?*const anyopaque, in_
             &raw_bank_type,
         ),
     );
-    out_bank_type.* = @enumFromInt(raw_bank_type);
+    out_bank_type.* = @fromBackingInt(@intCast(raw_bank_type));
 }
 
 pub fn loadBankMemoryCopyAsync(in_memory_bank: ?*const anyopaque, in_memory_bank_size: u32, in_bank_callback: callback_types.AkBankCallbackFunc, in_cookie: ?*anyopaque, out_bank_id: *typedefs.AkBankID) zig.WwiseError!void {
@@ -1054,13 +1056,13 @@ pub fn unloadBankString(fallback_allocator: std.mem.Allocator, in_bank_name: []c
     defer allocator.free(raw_bank_name);
 
     return zig.handleAkResult(
-        c.WWISEC_AK_SoundEngine_UnloadBank_String(raw_bank_name, in_memory_bank, @intFromEnum(optional_args.bank_type)),
+        c.WWISEC_AK_SoundEngine_UnloadBank_String(raw_bank_name, in_memory_bank, @backingInt(optional_args.bank_type)),
     );
 }
 
 pub fn unloadBankID(in_bank_id: typedefs.AkBankID, in_memory_bank: ?*const anyopaque, optional_args: UnloadBankOptionalArgs) zig.WwiseError!void {
     return zig.handleAkResult(
-        c.WWISEC_AK_SoundEngine_UnloadBank_ID(in_bank_id, in_memory_bank, @intFromEnum(optional_args.bank_type)),
+        c.WWISEC_AK_SoundEngine_UnloadBank_ID(in_bank_id, in_memory_bank, @backingInt(optional_args.bank_type)),
     );
 }
 
@@ -1077,7 +1079,7 @@ pub fn unloadBankAsyncString(fallback_allocator: std.mem.Allocator, in_bank_name
             in_memory_bank,
             @ptrCast(in_bank_callback),
             in_cookie,
-            @intFromEnum(optional_args.bank_type),
+            @backingInt(optional_args.bank_type),
         ),
     );
 }
@@ -1089,7 +1091,7 @@ pub fn unloadBankAsyncID(in_bank_id: typedefs.AkBankID, in_memory_bank: ?*const 
             in_memory_bank,
             @ptrCast(in_bank_callback),
             in_cookie,
-            @intFromEnum(optional_args.bank_type),
+            @backingInt(optional_args.bank_type),
         ),
     );
 }
@@ -1117,10 +1119,10 @@ pub fn prepareBankString(
 
     return zig.handleAkResult(
         c.WWISEC_AK_SoundEngine_PrepareBank_String(
-            @intFromEnum(in_preparation_type),
+            @backingInt(in_preparation_type),
             raw_bank_name,
-            @intFromEnum(optional_args.flags),
-            @intFromEnum(optional_args.bank_type),
+            @backingInt(optional_args.flags),
+            @backingInt(optional_args.bank_type),
         ),
     );
 }
@@ -1132,10 +1134,10 @@ pub fn prepareBankID(
 ) zig.WwiseError!void {
     return zig.handleAkResult(
         c.WWISEC_AK_SoundEngine_PrepareBank_ID(
-            @intFromEnum(in_preparation_type),
+            @backingInt(in_preparation_type),
             in_bank_id,
-            @intFromEnum(optional_args.flags),
-            @intFromEnum(optional_args.bank_type),
+            @backingInt(optional_args.flags),
+            @backingInt(optional_args.bank_type),
         ),
     );
 }
@@ -1156,12 +1158,12 @@ pub fn prepareBankAsyncString(
 
     return zig.handleAkResult(
         c.WWISEC_AK_SoundEngine_PrepareBank_Async_String(
-            @intFromEnum(in_preparation_type),
+            @backingInt(in_preparation_type),
             raw_bank_name,
             @ptrCast(in_bank_callback),
             in_cookie,
-            @intFromEnum(optional_args.flags),
-            @intFromEnum(optional_args.bank_type),
+            @backingInt(optional_args.flags),
+            @backingInt(optional_args.bank_type),
         ),
     );
 }
@@ -1175,12 +1177,12 @@ pub fn prepareBankAsyncID(
 ) zig.WwiseError!void {
     return zig.handleAkResult(
         c.WWISEC_AK_SoundEngine_PrepareBank_Async_ID(
-            @intFromEnum(in_preparation_type),
+            @backingInt(in_preparation_type),
             in_bank_id,
             @ptrCast(in_bank_callback),
             in_cookie,
-            @intFromEnum(optional_args.flags),
-            @intFromEnum(optional_args.bank_type),
+            @backingInt(optional_args.flags),
+            @backingInt(optional_args.bank_type),
         ),
     );
 }
@@ -1210,7 +1212,7 @@ pub fn prepareEventString(fallback_allocator: std.mem.Allocator, in_preparation_
 
     return zig.handleAkResult(
         c.WWISEC_AK_SoundEngine_PrepareEvent_String(
-            @intFromEnum(in_preparation_type),
+            @backingInt(in_preparation_type),
             @ptrCast(raw_event_names_list.items),
             @truncate(raw_event_names_list.items.len),
         ),
@@ -1220,7 +1222,7 @@ pub fn prepareEventString(fallback_allocator: std.mem.Allocator, in_preparation_
 pub fn prepareEventID(in_preparation_type: PreparationType, in_event_ids: []const typedefs.AkUniqueID) zig.WwiseError!void {
     return zig.handleAkResult(
         c.WWISEC_AK_SoundEngine_PrepareEvent_ID(
-            @intFromEnum(in_preparation_type),
+            @backingInt(in_preparation_type),
             @ptrCast(@constCast(in_event_ids)),
             @truncate(in_event_ids.len),
         ),
@@ -1252,7 +1254,7 @@ pub fn prepareEventAsyncString(
 
     return zig.handleAkResult(
         c.WWISEC_AK_SoundEngine_PrepareEvent_Async_String(
-            @intFromEnum(in_preparation_type),
+            @backingInt(in_preparation_type),
             @ptrCast(raw_event_names_list.items),
             @truncate(raw_event_names_list.items.len),
             @ptrCast(in_bank_callback),
@@ -1269,7 +1271,7 @@ pub fn prepareEventAsyncID(
 ) zig.WwiseError!void {
     return zig.handleAkResult(
         c.WWISEC_AK_SoundEngine_PrepareEvent_Async_ID(
-            @intFromEnum(in_preparation_type),
+            @backingInt(in_preparation_type),
             @ptrCast(@constCast(in_event_ids)),
             @truncate(in_event_ids.len),
             @ptrCast(in_bank_callback),
@@ -1301,7 +1303,7 @@ pub fn prepareBusString(
 
     return zig.handleAkResult(
         c.WWISEC_AK_SoundEngine_PrepareBus_String(
-            @intFromEnum(in_preparation_type),
+            @backingInt(in_preparation_type),
             @ptrCast(raw_bus_names_list.items),
             @truncate(raw_bus_names_list.items.len),
         ),
@@ -1311,7 +1313,7 @@ pub fn prepareBusString(
 pub fn prepareBusID(in_preparation_type: PreparationType, in_bus_ids: []const typedefs.AkUniqueID) zig.WwiseError!void {
     return zig.handleAkResult(
         c.WWISEC_AK_SoundEngine_PrepareBus_ID(
-            @intFromEnum(in_preparation_type),
+            @backingInt(in_preparation_type),
             @ptrCast(@constCast(in_bus_ids)),
             @truncate(in_bus_ids.len),
         ),
@@ -1343,7 +1345,7 @@ pub fn prepareBusAsyncString(
 
     return zig.handleAkResult(
         c.WWISEC_AK_SoundEngine_PrepareBus_Async_String(
-            @intFromEnum(in_preparation_type),
+            @backingInt(in_preparation_type),
             @ptrCast(raw_bus_names_list.items),
             @truncate(raw_bus_names_list.items.len),
             @ptrCast(in_bank_callback),
@@ -1360,7 +1362,7 @@ pub fn prepareBusAsyncID(
 ) zig.WwiseError!void {
     return zig.handleAkResult(
         c.WWISEC_AK_SoundEngine_PrepareBus_Async_ID(
-            @intFromEnum(in_preparation_type),
+            @backingInt(in_preparation_type),
             @ptrCast(@constCast(in_bus_ids)),
             @truncate(in_bus_ids.len),
             @ptrCast(in_bank_callback),
@@ -1415,8 +1417,8 @@ pub fn prepareGameSyncsString(
 
     return zig.handleAkResult(
         c.WWISEC_AK_SoundEngine_PrepareGameSyncs_String(
-            @intFromEnum(in_preparation_type),
-            @intFromEnum(in_game_sync_type),
+            @backingInt(in_preparation_type),
+            @backingInt(in_game_sync_type),
             raw_group_name,
             @ptrCast(raw_game_sync_names_list.items),
             @truncate(raw_game_sync_names_list.items.len),
@@ -1432,8 +1434,8 @@ pub fn prepareGameSyncsID(
 ) zig.WwiseError!void {
     return zig.handleAkResult(
         c.WWISEC_AK_SoundEngine_PrepareGameSyncs_ID(
-            @intFromEnum(in_preparation_type),
-            @intFromEnum(in_game_sync_type),
+            @backingInt(in_preparation_type),
+            @backingInt(in_game_sync_type),
             in_group_id,
             @ptrCast(@constCast(in_game_sync_ids)),
             @truncate(in_game_sync_ids.len),
@@ -1470,8 +1472,8 @@ pub fn prepareGameSyncsAsyncString(
 
     return zig.handleAkResult(
         c.WWISEC_AK_SoundEngine_PrepareGameSyncs_Async_String(
-            @intFromEnum(in_preparation_type),
-            @intFromEnum(in_game_sync_type),
+            @backingInt(in_preparation_type),
+            @backingInt(in_game_sync_type),
             raw_group_name,
             @ptrCast(raw_game_sync_names_list.items),
             @truncate(raw_game_sync_names_list.items.len),
@@ -1491,8 +1493,8 @@ pub fn prepareGameSyncsAsyncID(
 ) zig.WwiseError!void {
     return zig.handleAkResult(
         c.WWISEC_AK_SoundEngine_PrepareGameSyncs_Async_ID(
-            @intFromEnum(in_preparation_type),
-            @intFromEnum(in_game_sync_type),
+            @backingInt(in_preparation_type),
+            @backingInt(in_game_sync_type),
             in_group_id,
             @ptrCast(@constCast(in_game_sync_ids)),
             @truncate(in_game_sync_ids.len),
@@ -1581,7 +1583,7 @@ pub fn setRTPCValueID(in_rtpc_id: typedefs.AkRtpcID, in_value: typedefs.AkRtpcVa
             in_value,
             optional_args.game_object_id,
             optional_args.value_change_duration,
-            @intFromEnum(optional_args.fade_curve),
+            @backingInt(optional_args.fade_curve),
             optional_args.bypass_internal_value_interpolation,
         ),
     );
@@ -1600,7 +1602,7 @@ pub fn setRTPCValueString(fallback_allocator: std.mem.Allocator, in_rtpc_name: [
             in_value,
             optional_args.game_object_id,
             optional_args.value_change_duration,
-            @intFromEnum(optional_args.fade_curve),
+            @backingInt(optional_args.fade_curve),
             optional_args.bypass_internal_value_interpolation,
         ),
     );
@@ -1624,7 +1626,7 @@ pub fn setRTPCValueByPlayingID(
             in_value,
             in_playing_id,
             optional_args.value_change_duration,
-            @intFromEnum(optional_args.fade_curve),
+            @backingInt(optional_args.fade_curve),
             optional_args.bypass_internal_value_interpolation,
         ),
     );
@@ -1649,7 +1651,7 @@ pub fn setRTPCValueByPlayingIDString(
             in_value,
             in_playing_id,
             optional_args.value_change_duration,
-            @intFromEnum(optional_args.fade_curve),
+            @backingInt(optional_args.fade_curve),
             optional_args.bypass_internal_value_interpolation,
         ),
     );
@@ -1668,7 +1670,7 @@ pub fn resetRTPCValueID(in_rtpc_id: typedefs.AkRtpcID, optional_args: ResetRTPCV
             in_rtpc_id,
             optional_args.game_object_id,
             optional_args.value_change_duration,
-            @intFromEnum(optional_args.fade_curve),
+            @backingInt(optional_args.fade_curve),
             optional_args.bypass_internal_value_interpolation,
         ),
     );
@@ -1686,7 +1688,7 @@ pub fn resetRTPCValueString(fallback_allocator: std.mem.Allocator, in_rtpc_name:
             raw_rtpc_name,
             optional_args.game_object_id,
             optional_args.value_change_duration,
-            @intFromEnum(optional_args.fade_curve),
+            @backingInt(optional_args.fade_curve),
             optional_args.bypass_internal_value_interpolation,
         ),
     );
@@ -1704,7 +1706,7 @@ pub fn resetRTPCValueByPlayingID(in_rtpc_id: typedefs.AkRtpcID, in_playing_id: t
             in_rtpc_id,
             in_playing_id,
             optional_args.value_change_duration,
-            @intFromEnum(optional_args.fade_curve),
+            @backingInt(optional_args.fade_curve),
             optional_args.bypass_internal_value_interpolation,
         ),
     );
@@ -1722,7 +1724,7 @@ pub fn resetRTPCValueByPlayingIDString(fallback_allocator: std.mem.Allocator, in
             raw_rtpc_name,
             in_playing_id,
             optional_args.value_change_duration,
-            @intFromEnum(optional_args.fade_curve),
+            @backingInt(optional_args.fade_curve),
             optional_args.bypass_internal_value_interpolation,
         ),
     );

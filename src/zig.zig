@@ -3,6 +3,8 @@ const c = @import("wwise_c");
 const std = @import("std");
 const wwise_options = @import("wwise_options");
 
+pub const string_stack_size = wwise_options.string_stack_size;
+
 // This is a mirror of AKRESULT without AK_Success
 pub const WwiseError = error{
     NotImplemented,
@@ -203,9 +205,14 @@ pub fn fromCString(allocator: std.mem.Allocator, value_opt: ?[*:0]const u8) ![]u
 }
 
 pub fn toCString(allocator: std.mem.Allocator, value: []const u8) ![:0]u8 {
-    return allocator.dupeZ(u8, value);
+    return allocator.dupeSentinel(u8, value, 0);
 }
 
-pub fn stackCharAllocator(fallback_allocator: std.mem.Allocator) std.heap.StackFallbackAllocator(wwise_options.string_stack_size) {
-    return std.heap.stackFallback(wwise_options.string_stack_size, fallback_allocator);
+pub fn stackCharAllocator(buffer: []u8, fallback_allocator: std.mem.Allocator) std.heap.BufferFirstAllocator {
+    return std.heap.BufferFirstAllocator.init(buffer, fallback_allocator);
+}
+
+pub inline fn reinterpretCast(comptime Target: type, source: anytype) Target {
+    const target_ptr: *const Target = @ptrCast(&source);
+    return target_ptr.*;
 }

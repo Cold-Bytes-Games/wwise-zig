@@ -107,8 +107,8 @@ pub const AkMemSettings = extern struct {
     total_reserved_memory_size: AkMemTotalReservedMemorySize = null,
     size_of_memory: AkMemSizeOfMemory = null,
 
-    memory_arena_settiongs: [std.meta.fields(AkMemoryMgrArena).len]MemoryArena.AkMemoryArenaSettings = @splat(.{}),
-    temp_alloc_settings: [std.meta.fields(TempAlloc.Type).len]TempAlloc.InitSettings = @splat(.{}),
+    memory_arena_settiongs: [@typeInfo(AkMemoryMgrArena).@"enum".field_names.len]MemoryArena.AkMemoryArenaSettings = @splat(.{}),
+    temp_alloc_settings: [@typeInfo(TempAlloc.Type).@"enum".field_names.len]TempAlloc.InitSettings = @splat(.{}),
     bookmark_alloc_settings: BookmarkAlloc.InitSettings = .{},
 
     debug_malloc: AkMemDebugMalloc = null,
@@ -195,8 +195,9 @@ pub fn stopProfileThreadUsage() u64 {
 }
 
 pub fn dumpToFile(fallback_allocator: std.mem.Allocator, filename: []const u8) !void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_oschar: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_oschar, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const filename_oschar = try zig.toOSChar(allocator, filename);
     defer allocator.free(filename_oschar);

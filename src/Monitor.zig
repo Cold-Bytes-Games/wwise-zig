@@ -285,7 +285,7 @@ pub const PostCodeOptionalArgs = struct {
 pub fn postCode(in_error: ErrorCode, in_error_level: ErrorLevel, optional_args: PostCodeOptionalArgs) zig.WwiseError!void {
     return zig.handleAkResult(
         c.WWISEC_AK_Monitor_PostCode(
-            @intFromEnum(in_error),
+            @backingInt(in_error),
             in_error_level.toC(),
             optional_args.playing_id,
             optional_args.game_obj_id,
