@@ -568,5 +568,11 @@ test "Make sure AkCmd match their expected command size" {
 }
 
 fn testAkCmd(comptime T: type) !void {
-    try std.testing.expectEqual(AK.CommandBuffer.cmdSizeType(T), @sizeOf(T) + @sizeOf(AK.AkCommandHeader));
+    const expected = AK.CommandBuffer.cmdSizeType(T);
+    const actual = @sizeOf(T) + @sizeOf(AK.AkCommandHeader);
+
+    if (expected != actual) {
+        std.testing.failPrint("Type {s} not same size: expected={}, actual={}\n", .{ @typeName(T), expected, actual });
+        return error.TestExpectedEqual;
+    }
 }

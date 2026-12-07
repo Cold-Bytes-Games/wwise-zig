@@ -203,6 +203,7 @@ pub fn AkPanningRuleTemplate(comptime BackingType: type) type {
 }
 
 pub const AkPanningRule = AkPanningRuleTemplate(zig.DefaultEnumType);
+pub const AkPanningRule_u32 = AkPanningRuleTemplate(u32);
 pub const AkPanningRule_u8 = AkPanningRuleTemplate(zig.DefaultEnumType);
 
 pub const Ak3DSpatializationMode = enum(zig.DefaultEnumType) {
@@ -330,6 +331,7 @@ pub const AkMotionInputProfile = enum(zig.DefaultEnumType) {
     rumble = c.AkMotionInputProfile_GenericRumble,
     lo_res_haptics = c.AkMotionInputProfile_GenericLoResHaptics,
     hi_res_haptics = c.AkMotionInputProfile_GenericHiResHaptics,
+    meta_quest_haptics = c.AkMotionInputProfile_MetaQuestHaptics,
 };
 
 pub const AkEngineRenderingMode = enum(zig.DefaultEnumType) {

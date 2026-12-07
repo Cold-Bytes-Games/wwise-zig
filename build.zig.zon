@@ -1,7 +1,14 @@
 .{
     .name = .wwise_zig,
-    .version = "2025.1.5-zig1",
+    .version = "2025.1.13-zig0",
     .minimum_zig_version = "0.17.1",
     .fingerprint = 0xbbf57a389e1f2876,
-    .paths = .{"."},
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "bindings",
+        "build",
+        "src",
+        "tests",
+    },
 }

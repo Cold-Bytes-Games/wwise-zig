@@ -1,4 +1,4 @@
-# wwise-zig - Zig bindings to Audiokinetic Wwise (2025.1.5)
+# wwise-zig - Zig bindings to Audiokinetic Wwise (2025.1.13)
 
 This package implement a native [Zig](https://ziglang.org/) binding for [Audiokinetic Wwise](https://www.audiokinetic.com/en/products/wwise). The included C binding is designed only to be used by the Zig binding. If you want to expand the C binding to be fully functional please submit any pull requests.
 
@@ -387,7 +387,9 @@ const wwise_zig = @import("wwise-zig");
 
 pub fn build(b: *std.Build) !void {
     // [...]
-     const wwise_id_module = wwise_zig.generateWwiseIDModule(b, "WwiseProject/GeneratedSoundBanks/Wwise_IDs.h", wwise_package.module, .{
+    const wwise_zig_module = wwise_dependency.module("wwise-zig");
+
+    const wwise_id_module = wwise_zig.generateWwiseIDModule(b, "WwiseProject/GeneratedSoundBanks/Wwise_IDs.h", wwise_dependency, wwise_zig_module, .{
         .previous_step = &build_soundbanks_step.step,
     });
 

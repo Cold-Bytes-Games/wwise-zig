@@ -323,17 +323,26 @@ pub const GenerateWwiseIDModuleOptions = struct {
     previous_step: ?*std.Build.Step = null,
 };
 
-pub fn generateWwiseIDModule(b: *std.Build, wwise_id_file_path: []const u8, wwise_zig_module: *std.Build.Module, options: GenerateWwiseIDModuleOptions) !*std.Build.Module {
-    const generate_id_module_step = try WwiseIDBuilder.create(b, .{
-        .id_file_path = wwise_id_file_path,
+pub fn generateWwiseIDModule(b: *std.Build, wwise_id_file_path: []const u8, wwise_zig_dependency: *std.Build.Dependency, wwise_zig_module: *std.Build.Module, options: GenerateWwiseIDModuleOptions) !*std.Build.Module {
+    const wwise_id_converter_exe = b.addExecutable(.{
+        .name = "wwise_id_zig_converter",
+        .root_module = b.createModule(.{
+            .root_source_file = wwise_zig_dependency.path("build/wwise_id_converter.zig"),
+            .target = b.graph.host,
+        }),
     });
 
+    const run_converter = b.addRunArtifact(wwise_id_converter_exe);
     if (options.previous_step) |previous_step| {
-        generate_id_module_step.write_file.step.dependOn(previous_step);
+        run_converter.step.dependOn(previous_step);
     }
 
+    run_converter.addFileArg2(b.path(wwise_id_file_path), .{});
+
+    const wwise_zig_module_path = run_converter.addOutputFileArg2("wwise-ids.zig", .{});
+
     const id_module = b.createModule(.{
-        .root_source_file = generate_id_module_step.file_path,
+        .root_source_file = wwise_zig_module_path,
         .imports = &.{
             .{ .name = "wwise-zig", .module = wwise_zig_module },
         },

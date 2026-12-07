@@ -117,6 +117,7 @@ pub const AkMemSettings = extern struct {
     debug_realloc_aligned: AkMemDebugReallocAligned = null,
     debug_free: AkMemDebugFree = null,
     memory_debug_level: u32 = 0,
+    stomp_debug_mem_id_mask: u32 = 0,
 
     pub inline fn fromC(value: c.WWISEC_AkMemSettings) AkMemSettings {
         return zig.reinterpretCast(AkMemSettings, value);

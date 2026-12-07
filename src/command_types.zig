@@ -109,30 +109,26 @@ pub const AkCommand_u16 = AkCommandTemplate(u16);
 pub const AkCommandCallbackFunc = ?*const fn (in_cookie: ?*anyopaque) callconv(.c) void;
 
 pub const AkCmd_PostEvent = extern struct {
-    playing_id: typedefs.AkPlayingID align(1) = 0,
-    event_id: typedefs.AkUniqueID align(1) = 0,
-    game_object_id: typedefs.AkGameObjectID align(1) = 0,
-    action_target_playing_id: typedefs.AkPlayingID align(1) = 0,
-    flags: callback_types.AkCallbackType align(1) = .{},
-    callback: callback_types.AkEventCallbackFunc align(1) = null,
-    callback_cookie: ?*anyopaque align(1) = null,
-    num_external_sources: u32 align(1) = 0,
+    playing_id: typedefs.AkPlayingID align(4) = 0,
+    event_id: typedefs.AkUniqueID = 0,
+    game_object_id: typedefs.AkGameObjectID align(4) = 0,
+    action_target_playing_id: typedefs.AkPlayingID = 0,
+    flags: callback_types.AkCallbackType = .{},
+    callback: callback_types.AkEventCallbackFunc align(4) = null,
+    callback_cookie: ?*anyopaque align(4) = null,
+    num_external_sources: u32 = 0,
 
-    // mlarouche: We can't convert directly from the translate-c AkCmd_PostEvent
-    // because it use #pragma pack(push, 4) on the C side and it is not translated
-    // properly
+    pub inline fn fromC(value: c.AkCmd_PostEvent) AkCmd_PostEvent {
+        return zig.reinterpretCast(AkCmd_PostEvent, value);
+    }
 
-    // pub inline fn fromC(value: c.AkCmd_PostEvent) AkCmd_PostEvent {
-    //     return @bitCast(value);
-    // }
+    pub inline fn toC(self: AkCmd_PostEvent) c.AkCmd_PostEvent {
+        return zig.reinterpretCast(c.AkCmd_PostEvent, self);
+    }
 
-    // pub inline fn toC(self: AkCmd_PostEvent) c.AkCmd_PostEvent {
-    //     return @bitCast(self);
-    // }
-
-    // comptime {
-    //     std.debug.assert(@sizeOf(AkCmd_PostEvent) == @sizeOf(c.AkCmd_PostEvent));
-    // }
+    comptime {
+        std.debug.assert(@sizeOf(AkCmd_PostEvent) == @sizeOf(c.AkCmd_PostEvent));
+    }
 
     pub const COMMAND_TYPE: AkCommand = .post_event;
 };
@@ -1003,24 +999,20 @@ pub const AkCmd_SetOutputVolume = extern struct {
 };
 
 pub const AkCmd_SetPanningRule = extern struct {
-    panning_rule: enums.AkPanningRule_u8 align(4) = .speakers,
+    panning_rule: enums.AkPanningRule_u32 align(4) = .speakers,
     output_id: typedefs.AkOutputDeviceID align(4) = 0,
 
-    // mlarouche: We can't convert directly from the translate-c AkCmd_SetPanningRule
-    // because it use #pragma pack(push, 4) on the C side and it is not translated
-    // properly
+    pub inline fn fromC(value: c.AkCmd_SetPanningRule) AkCmd_SetPanningRule {
+        return zig.reinterpretCast(AkCmd_SetPanningRule, value);
+    }
 
-    // pub inline fn fromC(value: c.AkCmd_SetPanningRule) AkCmd_SetPanningRule {
-    //     return @bitCast(value);
-    // }
+    pub inline fn toC(self: AkCmd_SetPanningRule) c.AkCmd_SetPanningRule {
+        return zig.reinterpretCast(c.AkCmd_SetPanningRule, self);
+    }
 
-    // pub inline fn toC(self: AkCmd_SetPanningRule) c.AkCmd_SetPanningRule {
-    //     return @bitCast(self);
-    // }
-
-    // comptime {
-    //     std.debug.assert(@sizeOf(AkCmd_SetPanningRule) == @sizeOf(c.AkCmd_SetPanningRule));
-    // }
+    comptime {
+        std.debug.assert(@sizeOf(AkCmd_SetPanningRule) == @sizeOf(c.AkCmd_SetPanningRule));
+    }
 
     pub const COMMAND_TYPE: AkCommand = .set_panning_rule;
 };
@@ -1921,22 +1913,12 @@ pub const AkCommandBufferHeader = extern struct {
 };
 
 pub const AkCommandHeader = extern struct {
-    code: AkCommand_u16 = .end_of_buffer,
-    size: u16 = 0,
-    flags: u16 = 0,
-    result: enums.AKRESULT_u16 = .success,
-
-    pub inline fn fromC(value: c.AkCommandHeader) AkCommandHeader {
-        return zig.reinterpretCast(AkCommandHeader, value);
-    }
-
-    pub inline fn toC(self: AkCommandHeader) c.AkCommandHeader {
-        return zig.reinterpretCast(c.AkCommandHeader, self);
-    }
-
-    comptime {
-        std.debug.assert(@sizeOf(AkCommandHeader) == @sizeOf(c.AkCommandHeader));
-    }
+    code: AkCommand_u16 align(2) = .end_of_buffer,
+    size_and_flags: packed struct(u32) {
+        size: u24 = 0,
+        flags: u8 = 0,
+    } align(2) = .{},
+    result: enums.AKRESULT_u16 align(2) = .success,
 };
 
 pub const AkCommandBufferIterator = extern struct {

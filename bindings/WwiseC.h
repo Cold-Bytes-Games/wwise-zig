@@ -560,6 +560,8 @@ extern "C"
         WWISEC_AK_Monitor_ErrorCode_SetSidechainMixConfigInvalid,
 
         WWISEC_AK_Monitor_ErrorCode_NodeNotCompatibleWithMidi,
+        WWISEC_AK_Monitor_ErrorCode_RoomHierarchyDepthExceeded,
+        WWISEC_AK_Monitor_ErrorCode_SpatialAudioNotInitialized,
         // ALWAYS ADD NEW CODES AT THE END !!!!!!!
         // Otherwise it may break comm compatibility in a patch
 
@@ -1026,8 +1028,8 @@ extern "C"
         WWISEC_AkMemDebugRealloc pfDebugRealloc;               ///< (Optional) Memory allocation debugging hook. Used for tracking calls to pfRealloc.
         WWISEC_AkMemDebugReallocAligned pfDebugReallocAligned; ///< (Optional) Memory allocation debugging hook. Used for tracking calls to pfReallocAligned.
         WWISEC_AkMemDebugFree pfDebugFree;                     ///< (Optional) Memory allocation debugging hook. Used for tracking calls to pfFree.
-        AkUInt32 uMemoryDebugLevel;                            ///< Default 0 disabled. 1 debug enabled. 2 stomp allocator enabled. 3 stomp allocator and debug enabled. User implementations may use multiple non-zero values to offer different features.
-        //@}
+        AkUInt32 uMemoryDebugLevel;                            ///< Default 0 disabled. 1 debug enabled. 2 stomp allocator enabled. 3 stomp allocator and debug enabled. User implementations may use multiple non-zero values to offer different features.        //@}
+        AkUInt32 uStompDebugMemIDMask;                         ///< Bitmask indicating which AkMemID allocation should go through the stomp allocator. Default 0xFFFFFFFF.
     } WWISEC_AkMemSettings;
 
     enum AKRESULT WWISEC_AK_MemoryMgr_Init(WWISEC_AkMemSettings* in_pSettings);

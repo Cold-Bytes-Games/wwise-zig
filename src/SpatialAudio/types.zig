@@ -316,27 +316,24 @@ pub const AkDiffractionPathInfo = extern struct {
 
 pub const AkPortalParams = extern struct {
     transform: ak_3d_objects.AkWorldTransform align(4) = .{},
-    extent: AkExtent align(4) = .{},
-    enabled: bool align(4) = false,
+    extent: AkExtent = .{},
     front_room: AkRoomID align(4) = .{},
     back_room: AkRoomID align(4) = .{},
-    adjacent_room_bleed: f32 align(4) = 1.0,
+    adjacent_room_bleed: f32 = 1.0,
+    enabled: bool = false,
+    force_centered: bool = false,
 
-    // mlarouche: We can't convert directly from the translate-c AkPortalParams
-    // because it use #pragma pack(push, 4) on the C side and it is not translated
-    // properly
+    pub inline fn fromC(value: c.AkPortalParams) AkPortalParams {
+        return zig.reinterpretCast(AkPortalParams, value);
+    }
 
-    // pub inline fn fromC(value: c.AkPortalParams) AkPortalParams {
-    //     return @bitCast(value);
-    // }
+    pub inline fn toC(self: AkPortalParams) c.AkPortalParams {
+        return zig.reinterpretCast(c.AkPortalParams, self);
+    }
 
-    // pub inline fn toC(self: AkPortalParams) c.AkPortalParams {
-    //     return @bitCast(self);
-    // }
-
-    // comptime {
-    //     std.debug.assert(@sizeOf(AkPortalParams) == @sizeOf(c.AkPortalParams));
-    // }
+    comptime {
+        std.debug.assert(@sizeOf(AkPortalParams) == @sizeOf(c.AkPortalParams));
+    }
 };
 
 pub const AkRoomParams = extern struct {
@@ -346,37 +343,33 @@ pub const AkRoomParams = extern struct {
     reverb_level: f32 align(4) = 1.0,
     transmission_loss: f32 align(4) = 1.0,
     room_game_obj_aux_send_level_to_self: f32 align(4) = 0.0,
-    room_game_obj_keep_registered: bool align(4) = false,
     geometry_instance_id: AkGeometrySetID align(4) = .{},
     room_priority: f32 align(4) = 100.0,
     distance_behavior: AkRoomDistanceBehavior align(4) = .default,
+    room_game_obj_keep_registered: bool align(4) = false,
 
-    // mlarouche: We can't convert directly from the translate-c AkRoomParams
-    // because it use #pragma pack(push, 4) on the C side and it is not translated
-    // properly
+    pub inline fn fromC(value: c.AkRoomParams) AkRoomParams {
+        return zig.reinterpretCast(AkRoomParams, value);
+    }
 
-    // pub inline fn fromC(value: c.AkRoomParams) AkRoomParams {
-    //     return @bitCast(value);
-    // }
+    pub inline fn toC(self: AkRoomParams) c.AkRoomParams {
+        return zig.reinterpretCast(c.AkRoomParams, self);
+    }
 
-    // pub inline fn toC(self: AkRoomParams) c.AkRoomParams {
-    //     return @bitCast(self);
-    // }
-
-    // comptime {
-    //     std.debug.assert(@sizeOf(AkRoomParams) == @sizeOf(c.AkRoomParams));
-    // }
+    comptime {
+        std.debug.assert(@sizeOf(AkRoomParams) == @sizeOf(c.AkRoomParams));
+    }
 };
 
 pub const AkGeometryParams = extern struct {
-    triangles: ?[*]const AkTriangle align(4) = null,
     num_triangles: typedefs.AkTriIdx align(4) = 0,
+    num_vertices: typedefs.AkVertIdx = 0,
+    num_surfaces: typedefs.AkSurfIdx = 0,
+    enable_diffraction: bool = false,
+    enable_diffraction_on_boundary_edges: bool = false,
+    triangles: ?[*]const AkTriangle align(4) = null,
     vertices: ?[*]const AkVertex align(4) = null,
-    num_vertices: typedefs.AkVertIdx align(4) = 0,
     surfaces: ?[*]const AkAcousticSurface align(4) = null,
-    num_surfaces: typedefs.AkSurfIdx align(4) = 0,
-    enable_diffraction: bool align(1) = false,
-    enable_diffraction_on_boundary_edges: bool align(1) = false,
 
     pub inline fn fromC(value: c.AkGeometryParams) AkGeometryParams {
         return zig.reinterpretCast(AkGeometryParams, value);

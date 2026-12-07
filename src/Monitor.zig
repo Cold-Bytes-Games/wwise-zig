@@ -271,6 +271,8 @@ pub const ErrorCode = enum(zig.DefaultEnumType) {
     io_stream_leak = c.WWISEC_AK_Monitor_ErrorCode_IOStreamLeak,
     set_sidechain_mix_config_invalid = c.WWISEC_AK_Monitor_ErrorCode_SetSidechainMixConfigInvalid,
     node_not_compatible_with_midi = c.WWISEC_AK_Monitor_ErrorCode_NodeNotCompatibleWithMidi,
+    room_hierarchy_depth_exceeded = c.WWISEC_AK_Monitor_ErrorCode_RoomHierarchyDepthExceeded,
+    spatial_audio_not_initialized = c.WWISEC_AK_Monitor_ErrorCode_SpatialAudioNotInitialized,
 };
 
 pub const LocalOutputFunc = ?*const fn (in_error_code: ErrorCode, in_error: [*:0]const platform_types.AkOSChar, in_error_level: ErrorLevel, in_playing_id: typedefs.AkPlayingID, in_game_object_id: typedefs.AkGameObjectID) callconv(.c) void;

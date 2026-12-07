@@ -1,33 +1,36 @@
 const std = @import("std");
 
-write_file: *std.Build.Step.WriteFile,
-file_path: std.Build.LazyPath,
-
-const WwiseIDBuilder = @This();
-
-pub const Options = struct {
-    id_file_path: []const u8,
-};
-
 const NAMESPACE_KEYWORD = "namespace";
 const AK_UNIQUE_ID_KEYWORD = "AkUniqueID";
 const SPACE_COUNT = 4;
 const OUTPUT_FILE_NAME = "wwise-ids.zig";
 
-pub fn create(b: *std.Build, options: Options) !WwiseIDBuilder {
-    const full_input_file_path = b.pathResolve(&.{options.id_file_path});
+fn writeIndent(writer: *std.Io.Writer, indent_factor: usize) !void {
+    const spaces_to_insert = indent_factor * SPACE_COUNT;
+    _ = try writer.writeSplat(&.{" "}, spaces_to_insert);
+}
 
-    const input_file = try std.Io.Dir.cwd().openFile(b.graph.io, full_input_file_path, .{});
-    defer input_file.close(b.graph.io);
+pub fn main(init: std.process.Init) !void {
+    const arena = init.arena.allocator();
 
-    var read_buffer: [8 * 1024]u8 = undefined;
-    var file_reader = input_file.reader(b.graph.io, read_buffer[0..]);
+    const args = try init.minimal.args.toSlice(arena);
+
+    const cwd = std.Io.Dir.cwd();
+
+    var input_file = try cwd.openFile(init.io, args[1], .{});
+    defer input_file.close(init.io);
+
+    var file_read_buffer: [4096]u8 = undefined;
+    var file_reader = input_file.reader(init.io, &file_read_buffer);
+
     var reader = &file_reader.interface;
 
-    var output_allocating_writer = std.Io.Writer.Allocating.init(b.allocator);
-    defer output_allocating_writer.deinit();
+    var output_file = try cwd.createFile(init.io, args[2], .{});
+    defer output_file.close(init.io);
 
-    const writer = &output_allocating_writer.writer;
+    var file_write_buffer: [4096]u8 = undefined;
+    var file_writer = output_file.writer(init.io, &file_write_buffer);
+    const writer = &file_writer.interface;
 
     var indent_factor: usize = 0;
 
@@ -118,15 +121,4 @@ pub fn create(b: *std.Build, options: Options) !WwiseIDBuilder {
     }
 
     try writer.flush();
-
-    const write_file_step = b.addWriteFiles();
-    return .{
-        .write_file = write_file_step,
-        .file_path = write_file_step.add(OUTPUT_FILE_NAME, output_allocating_writer.written()),
-    };
-}
-
-fn writeIndent(writer: *std.Io.Writer, indent_factor: usize) !void {
-    const spaces_to_insert = indent_factor * SPACE_COUNT;
-    _ = try writer.writeSplat(&.{" "}, spaces_to_insert);
 }
