@@ -34,7 +34,7 @@ pub const WwiseBuildOptions = struct {
     }
 };
 
-const CPP_FLAGS: []const []const u8 = &.{ "-std=c++17", "-Wall", "-Wpedantic", "-fno-sanitize=alignment" };
+const CPP_FLAGS: []const []const u8 = &.{ "-std=c++17", "-Wall", "-Wpedantic", "-fno-sanitize=alignment", "-fno-rtti" };
 
 pub fn build(b: *std.Build) !void {
     const target = b.standardTargetOptions(.{});
