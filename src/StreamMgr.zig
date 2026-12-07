@@ -174,11 +174,11 @@ pub const IAkLowLevelIOHook = opaque {
         transfer_info: ?*AkAsyncIOTransferInfo = null,
 
         pub inline fn fromC(value: c.WWISEC_AK_StreamMgr_IAkLowLevelIOHook_BatchIoTransferItem) BatchIoTransferItem {
-            return @bitCast(value);
+            return zig.reinterpretCast(BatchIoTransferItem, value);
         }
 
         pub inline fn toC(self: BatchIoTransferItem) c.WWISEC_AK_StreamMgr_IAkLowLevelIOHook_BatchIoTransferItem {
-            return @bitCast(self);
+            return zig.reinterpretCast(c.WWISEC_AK_StreamMgr_IAkLowLevelIOHook_BatchIoTransferItem, self);
         }
 
         comptime {

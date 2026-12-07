@@ -236,9 +236,21 @@ pub fn refWwiseMarshalling(comptime T: type) void {
                     }
 
                     refWwiseMarshallingDeclarations(declaration, struct_info.decl_names);
+
+                    refWwiseMarshalling(declaration);
                 },
                 .@"enum" => |enum_info| {
                     refWwiseMarshallingDeclarations(declaration, enum_info.decl_names);
+                },
+                .@"opaque" => |opaque_info| {
+                    refWwiseMarshallingDeclarations(declaration, opaque_info.decl_names);
+
+                    refWwiseMarshalling(declaration);
+                },
+                .@"union" => |union_info| {
+                    refWwiseMarshallingDeclarations(declaration, union_info.decl_names);
+
+                    refWwiseMarshalling(declaration);
                 },
                 else => {},
             }

@@ -24,11 +24,11 @@ pub const AkCommSettings = extern struct {
         command: u16 = AK_COMM_DEFAULT_DISCOVERY_PORT + 1,
 
         pub inline fn fromC(value: c.WWISEC_AkCommSettings_Ports) Ports {
-            return @bitCast(value);
+            return zig.reinterpretCast(Ports, value);
         }
 
         pub inline fn toC(self: Ports) c.WWISEC_AkCommSettings_Ports {
-            return @bitCast(self);
+            return zig.reinterpretCast(c.WWISEC_AkCommSettings_Ports, self);
         }
 
         comptime {

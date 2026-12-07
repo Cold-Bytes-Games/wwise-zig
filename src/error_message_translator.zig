@@ -16,11 +16,11 @@ pub const AkErrorMessageTranslator = opaque {
         info_is_parsed: bool = false,
 
         pub inline fn fromC(value: c.WWISEC_AkErrorMessageTranslator_TagInformation) TagInformation {
-            return @bitCast(value);
+            return zig.reinterpretCast(TagInformation, value);
         }
 
         pub inline fn toC(self: TagInformation) c.WWISEC_AkErrorMessageTranslator_TagInformation {
-            return @bitCast(self);
+            return zig.reinterpretCast(c.WWISEC_AkErrorMessageTranslator_TagInformation, self);
         }
 
         comptime {
