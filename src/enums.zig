@@ -337,3 +337,10 @@ pub const AkEngineRenderingMode = enum(zig.DefaultEnumType) {
     offline = c.AkEngineRenderingMode_Offline,
     offline_threaded = c.AkEngineRenderingMode_OfflineThreaded,
 };
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
+
+    zig.refWwiseMarshalling(@This());
+}

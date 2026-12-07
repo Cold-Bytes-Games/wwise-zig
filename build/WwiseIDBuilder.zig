@@ -1,6 +1,6 @@
 const std = @import("std");
 
-step: *std.Build.Step.WriteFile,
+write_file: *std.Build.Step.WriteFile,
 file_path: std.Build.LazyPath,
 
 const WwiseIDBuilder = @This();
@@ -17,11 +17,11 @@ const OUTPUT_FILE_NAME = "wwise-ids.zig";
 pub fn create(b: *std.Build, options: Options) !WwiseIDBuilder {
     const full_input_file_path = b.pathResolve(&.{options.id_file_path});
 
-    const input_file = try std.fs.cwd().openFile(full_input_file_path, .{});
-    defer input_file.close();
+    const input_file = try std.Io.Dir.cwd().openFile(b.graph.io, full_input_file_path, .{});
+    defer input_file.close(b.graph.io);
 
     var read_buffer: [8 * 1024]u8 = undefined;
-    var file_reader = input_file.reader(read_buffer[0..]);
+    var file_reader = input_file.reader(b.graph.io, read_buffer[0..]);
     var reader = &file_reader.interface;
 
     var output_allocating_writer = std.Io.Writer.Allocating.init(b.allocator);
@@ -121,7 +121,7 @@ pub fn create(b: *std.Build, options: Options) !WwiseIDBuilder {
 
     const write_file_step = b.addWriteFiles();
     return .{
-        .step = write_file_step,
+        .write_file = write_file_step,
         .file_path = write_file_step.add(OUTPUT_FILE_NAME, output_allocating_writer.written()),
     };
 }

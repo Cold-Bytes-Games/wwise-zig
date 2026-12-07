@@ -3,6 +3,7 @@ const enums = @import("enums.zig");
 const speaker_config = @import("speaker_config.zig");
 const SpeakerVolumes = @import("SpeakerVolumes.zig");
 const std = @import("std");
+const zig = @import("zig.zig");
 
 pub const AK_INT = c.WWISEC_AK_INT;
 pub const AK_FLOAT = c.WWISEC_AK_FLOAT;
@@ -14,11 +15,11 @@ pub const AkMetering = extern struct {
     mean_power_k: f32,
 
     pub inline fn fromC(value: c.WWISEC_AK_AkMetering) AkMetering {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkMetering, value);
     }
 
     pub inline fn toC(self: AkMetering) c.WWISEC_AK_AkMetering {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AK_AkMetering, self);
     }
 
     comptime {
@@ -113,3 +114,10 @@ pub const AkAudioBuffer = extern struct {
         std.debug.assert(@sizeOf(AkAudioBuffer) == @sizeOf(c.WWISEC_AkAudioBuffer));
     }
 };
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
+
+    zig.refWwiseMarshalling(@This());
+}

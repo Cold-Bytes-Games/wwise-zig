@@ -2,6 +2,7 @@ const c = @import("wwise_c");
 const enums = @import("enums.zig");
 const std = @import("std");
 const typedefs = @import("typedefs.zig");
+const zig = @import("zig.zig");
 
 pub const AkVector64 = extern struct {
     x: f64 = 0.0,
@@ -39,11 +40,11 @@ pub const AkVector64 = extern struct {
     }
 
     pub inline fn fromC(value: c.AkVector64) AkVector64 {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkVector64, value);
     }
 
     pub inline fn toC(self: AkVector64) c.AkVector64 {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkVector64, self);
     }
 
     comptime {
@@ -103,11 +104,11 @@ pub const AkVector = extern struct {
     }
 
     pub inline fn fromC(value: c.AkVector) AkVector {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkVector, value);
     }
 
     pub inline fn toC(self: AkVector) c.AkVector {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkVector, self);
     }
 
     comptime {
@@ -129,11 +130,11 @@ pub const AkWorldTransform = extern struct {
     }
 
     pub inline fn fromC(value: c.AkWorldTransform) AkWorldTransform {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkWorldTransform, value);
     }
 
     pub inline fn toC(self: AkWorldTransform) c.AkWorldTransform {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkWorldTransform, self);
     }
 
     comptime {
@@ -155,11 +156,11 @@ pub const AkTransform = extern struct {
     }
 
     pub inline fn fromC(value: c.AkTransform) AkTransform {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkTransform, value);
     }
 
     pub inline fn toC(self: AkTransform) c.AkTransform {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkTransform, self);
     }
 
     comptime {
@@ -175,11 +176,11 @@ pub const AkChannelEmitter = extern struct {
     input_channels: typedefs.AkChannelMask = 0,
 
     pub inline fn fromC(value: c.AkChannelEmitter) AkChannelEmitter {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkChannelEmitter, value);
     }
 
     pub inline fn toC(self: AkChannelEmitter) c.AkChannelEmitter {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkChannelEmitter, self);
     }
 
     comptime {
@@ -192,11 +193,11 @@ pub const AkPolarCoord = extern struct {
     theta: f32 = 0.0,
 
     pub inline fn fromC(value: c.AkPolarCoord) AkPolarCoord {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkPolarCoord, value);
     }
 
     pub inline fn toC(self: AkPolarCoord) c.AkPolarCoord {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkPolarCoord, self);
     }
 
     comptime {
@@ -209,11 +210,11 @@ pub const AkSphericalCoord = extern struct {
     phi: f32 = 0.0,
 
     pub inline fn fromC(value: c.WWISEC_AkSphericalCoord) AkSphericalCoord {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkSphericalCoord, value);
     }
 
     pub inline fn toC(self: AkSphericalCoord) c.WWISEC_AkSphericalCoord {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AkSphericalCoord, self);
     }
 
     comptime {
@@ -251,11 +252,11 @@ pub const AkEmitterListenerPair = extern struct {
     }
 
     pub inline fn fromC(value: c.WWISEC_AkEmitterListenerPair) AkEmitterListenerPair {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkEmitterListenerPair, value);
     }
 
     pub inline fn toC(self: AkEmitterListenerPair) c.WWISEC_AkEmitterListenerPair {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AkEmitterListenerPair, self);
     }
 
     comptime {
@@ -269,14 +270,35 @@ pub const AkListener = extern struct {
     spatialized: bool = true,
 
     pub inline fn fromC(value: c.AkListener) AkListener {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkListener, value);
     }
 
     pub inline fn toC(self: AkListener) c.AkListener {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkListener, self);
     }
 
     comptime {
         std.debug.assert(@sizeOf(AkListener) == @sizeOf(c.AkListener));
     }
 };
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
+
+    zig.refWwiseMarshalling(@This());
+}
+
+test "AkVectorTest" {
+    const vector_test: AkVector = .{
+        .x = 1.0,
+        .y = 2.0,
+        .z = 3.0,
+    };
+
+    const c_vector = vector_test.toC();
+
+    try std.testing.expectApproxEqAbs(1.0, c_vector.x, 0.1);
+    try std.testing.expectApproxEqAbs(2.0, c_vector.y, 0.1);
+    try std.testing.expectApproxEqAbs(3.0, c_vector.z, 0.1);
+}

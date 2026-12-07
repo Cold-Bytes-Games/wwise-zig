@@ -40,7 +40,7 @@ pub fn create(in_size: usize) ErrorSet!CommandBuffer {
     }
 
     return .{
-        .header = command_types.AkCommandBufferHeader.fromC(result.?),
+        .header = command_types.AkCommandBufferHeader.fromC(result.?).?,
     };
 }
 
@@ -51,7 +51,7 @@ pub fn init(out_buffer: []u8, in_size: usize) ErrorSet!CommandBuffer {
     }
 
     return .{
-        .header = command_types.AkCommandBufferHeader.fromC(result.?),
+        .header = command_types.AkCommandBufferHeader.fromC(result.?).?,
     };
 }
 
@@ -61,7 +61,7 @@ pub fn reset(self: *CommandBuffer, in_size: usize) ErrorSet!void {
         return ErrorSet.CommandBufferInitFailed;
     }
 
-    self.header = command_types.AkCommandBufferHeader.fromC(result.?);
+    self.header = command_types.AkCommandBufferHeader.fromC(result.?).?;
 }
 
 pub fn destroy(self: CommandBuffer) void {
@@ -182,4 +182,9 @@ pub fn begin(self: CommandBuffer) command_types.AkCommandBufferIterator {
     var it: command_types.AkCommandBufferIterator = undefined;
     c.AK_CommandBuffer_Begin(self.header.toC(), @ptrCast(&it));
     return it;
+}
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
 }

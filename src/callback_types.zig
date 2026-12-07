@@ -96,11 +96,11 @@ pub const AkSegmentInfo = extern struct {
     grid_offset: f32 = 0.0,
 
     pub inline fn fromC(value: c.AkSegmentInfo) AkSegmentInfo {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkSegmentInfo, value);
     }
 
     pub inline fn toC(self: AkSegmentInfo) c.AkSegmentInfo {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkSegmentInfo, self);
     }
 
     comptime {
@@ -114,11 +114,11 @@ pub const AkEventCallbackInfo = extern struct {
     event_id: typedefs.AkUniqueID = 0,
 
     pub inline fn fromC(value: c.AkEventCallbackInfo) AkEventCallbackInfo {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkEventCallbackInfo, value);
     }
 
     pub inline fn toC(self: AkEventCallbackInfo) c.AkEventCallbackInfo {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkEventCallbackInfo, self);
     }
 
     comptime {
@@ -130,11 +130,11 @@ pub const AkMIDIEventCallbackInfo = extern struct {
     midi_event: midi_types.AkMIDIEvent,
 
     pub inline fn fromC(value: c.AkMIDIEventCallbackInfo) AkMIDIEventCallbackInfo {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkMIDIEventCallbackInfo, value);
     }
 
     pub inline fn toC(self: AkMIDIEventCallbackInfo) c.AkMIDIEventCallbackInfo {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkMIDIEventCallbackInfo, self);
     }
 
     comptime {
@@ -149,11 +149,11 @@ pub const AkMarkerCallbackInfo = extern struct {
     label_size: u32 = 0,
 
     pub inline fn fromC(value: c.AkMarkerCallbackInfo) AkMarkerCallbackInfo {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkMarkerCallbackInfo, value);
     }
 
     pub inline fn toC(self: AkMarkerCallbackInfo) c.AkMarkerCallbackInfo {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkMarkerCallbackInfo, self);
     }
 
     comptime {
@@ -169,11 +169,11 @@ pub const AkDurationCallbackInfo = extern struct {
     streaming: bool,
 
     pub inline fn fromC(value: c.AkDurationCallbackInfo) AkDurationCallbackInfo {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkDurationCallbackInfo, value);
     }
 
     pub inline fn toC(self: AkDurationCallbackInfo) c.AkDurationCallbackInfo {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkDurationCallbackInfo, self);
     }
 
     comptime {
@@ -186,11 +186,11 @@ pub const AkDynamicSequenceItemCallbackInfo = extern struct {
     custom_info: ?*anyopaque = null,
 
     pub inline fn fromC(value: c.AkDynamicSequenceItemCallbackInfo) AkDynamicSequenceItemCallbackInfo {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkDynamicSequenceItemCallbackInfo, value);
     }
 
     pub inline fn toC(self: AkDynamicSequenceItemCallbackInfo) c.AkDynamicSequenceItemCallbackInfo {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkDynamicSequenceItemCallbackInfo, self);
     }
 
     comptime {
@@ -209,11 +209,11 @@ pub const AkSpeakerVolumeMatrixCallbackInfo = extern struct {
     mixer_context: ?*IAkPlugin.IAkMixerPluginContext = null,
 
     pub inline fn fromC(value: c.WWISEC_AkSpeakerVolumeMatrixCallbackInfo) AkSpeakerVolumeMatrixCallbackInfo {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkSpeakerVolumeMatrixCallbackInfo, value);
     }
 
     pub inline fn toC(self: AkSpeakerVolumeMatrixCallbackInfo) c.WWISEC_AkSpeakerVolumeMatrixCallbackInfo {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AkSpeakerVolumeMatrixCallbackInfo, self);
     }
 
     comptime {
@@ -228,11 +228,11 @@ pub const AkMusicPlaylistCallbackInfo = extern struct {
     playlist_item_done: u32 = 0,
 
     pub inline fn fromC(value: c.AkMusicPlaylistCallbackInfo) AkMusicPlaylistCallbackInfo {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkMusicPlaylistCallbackInfo, value);
     }
 
     pub inline fn toC(self: AkMusicPlaylistCallbackInfo) c.AkMusicPlaylistCallbackInfo {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkMusicPlaylistCallbackInfo, self);
     }
 
     comptime {
@@ -246,11 +246,11 @@ pub const AkMusicSyncCallbackInfo = extern struct {
     user_cue_name: ?[*:0]const u8 = null,
 
     pub inline fn fromC(value: c.AkMusicSyncCallbackInfo) AkMusicSyncCallbackInfo {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkMusicSyncCallbackInfo, value);
     }
 
     pub inline fn toC(self: AkMusicSyncCallbackInfo) c.AkMusicSyncCallbackInfo {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkMusicSyncCallbackInfo, self);
     }
 
     comptime {
@@ -263,11 +263,11 @@ pub const AkCallbackInfo = extern struct {
     game_obj_id: typedefs.AkGameObjectID = 0,
 
     pub inline fn fromC(value: c.WWISEC_AkCallbackInfo) AkCallbackInfo {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCallbackInfo, value);
     }
 
     pub inline fn toC(self: AkCallbackInfo) c.WWISEC_AkCallbackInfo {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AkCallbackInfo, self);
     }
 
     comptime {
@@ -282,11 +282,11 @@ pub const AkBusMeteringCallbackInfo = extern struct {
     metering_flags: enums.AkMeteringFlags = .{},
 
     pub inline fn fromC(value: c.WWISEC_AkBusMeteringCallbackInfo) AkBusMeteringCallbackInfo {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkBusMeteringCallbackInfo, value);
     }
 
     pub inline fn toC(self: AkBusMeteringCallbackInfo) c.WWISEC_AkBusMeteringCallbackInfo {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AkBusMeteringCallbackInfo, self);
     }
 
     comptime {
@@ -305,11 +305,11 @@ pub const AkOutputDeviceMeteringCallbackInfo = extern struct {
     metering_flags: enums.AkMeteringFlags = .{},
 
     pub inline fn fromC(value: c.WWISEC_AkOutputDeviceMeteringCallbackInfo) AkOutputDeviceMeteringCallbackInfo {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkOutputDeviceMeteringCallbackInfo, value);
     }
 
     pub inline fn toC(self: AkOutputDeviceMeteringCallbackInfo) c.WWISEC_AkOutputDeviceMeteringCallbackInfo {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AkOutputDeviceMeteringCallbackInfo, self);
     }
 
     comptime {
@@ -326,11 +326,11 @@ pub const AkResourceMonitorDataSummary = extern struct {
     nb_active_events: u32 = 0,
 
     pub inline fn fromC(value: c.AkResourceMonitorDataSummary) AkResourceMonitorDataSummary {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkResourceMonitorDataSummary, value);
     }
 
     pub inline fn toC(self: AkResourceMonitorDataSummary) c.AkResourceMonitorDataSummary {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkResourceMonitorDataSummary, self);
     }
 
     comptime {
@@ -338,18 +338,18 @@ pub const AkResourceMonitorDataSummary = extern struct {
     }
 };
 
-pub const AkDynamicSequenceSelectCallbackInfo = struct {
+pub const AkDynamicSequenceSelectCallbackInfo = extern struct {
     audio_node_id: typedefs.AkUniqueID = 0,
     ms_delay: typedefs.AkTimeMs = 0,
     custom_info: ?*anyopaque = null,
     ar_external_sources: typedefs.AkExternalSourceArray = null,
 
     pub inline fn fromC(value: c.AkDynamicSequenceSelectCallbackInfo) AkDynamicSequenceSelectCallbackInfo {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkDynamicSequenceSelectCallbackInfo, value);
     }
 
     pub inline fn toC(self: AkDynamicSequenceSelectCallbackInfo) c.AkDynamicSequenceSelectCallbackInfo {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkDynamicSequenceSelectCallbackInfo, self);
     }
 
     comptime {
@@ -374,3 +374,10 @@ pub const AkDeviceStatusCallbackFunc = *const fn (
 pub const AkBusMeteringCallbackFunc = ?*const fn (in_callback_info: *AkBusMeteringCallbackInfo) callconv(.c) void;
 pub const AkOutputDeviceMeteringCallbackFunc = ?*const fn (in_callback_info: *AkOutputDeviceMeteringCallbackInfo) callconv(.c) void;
 pub const AkCaptureCallbackFunc = *const fn (in_capture_buffer: ?*common_defs.AkAudioBuffer, in_id_output: typedefs.AkOutputDeviceID, cookie: ?*anyopaque) callconv(.c) void;
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
+
+    zig.refWwiseMarshalling(@This());
+}

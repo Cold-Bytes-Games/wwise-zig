@@ -52,3 +52,8 @@ pub fn estimateHFDamping(in_texture: ?[*]virtual_acoustics.AkAcousticTexture, in
         in_num_textures,
     );
 }
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
+}

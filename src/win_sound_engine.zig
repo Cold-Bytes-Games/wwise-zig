@@ -10,8 +10,9 @@ pub fn getDeviceID(in_pDevice: ?*IMMDevice) u32 {
 }
 
 pub fn getDeviceIDFromName(fallback_allocator: std.mem.Allocator, in_token: []const u8) !u32 {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_token = try zig.toOSCharUtf16(allocator, in_token);
     defer allocator.free(raw_token);
@@ -44,4 +45,9 @@ pub const GetWindowsDeviceOptionalArgs = struct {
 
 pub fn getWindowsDevice(in_index: i32, out_device_id: *u32, out_device: **IMMDevice, optional_args: GetWindowsDeviceOptionalArgs) bool {
     return c.WWISEC_AK_GetWindowsDevice(in_index, out_device_id, @ptrCast(out_device), optional_args.device_state_mask.toC());
+}
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
 }

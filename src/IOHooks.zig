@@ -152,3 +152,8 @@ pub const CAkFilePackageLowLevelIODeferred = if (wwise_options.include_file_pack
         c.WWISEC_AK_CAkFilePackageLowLevelIODeferred_SetPackageFallbackBehavior(self, fallback);
     }
 } else void;
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
+}

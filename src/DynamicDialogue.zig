@@ -24,8 +24,9 @@ pub fn resolveDialogueEventID(in_event_id: typedefs.AkUniqueID, in_argument_valu
 }
 
 pub fn resolveDialogueEventString(fallback_allocator: std.mem.Allocator, in_event_name: []const u8, in_argument_value_names: []const []const u8, optional_args: ResolveDialogueEventOptionalArgs) !typedefs.AkUniqueID {
-    var stack_oschar_allocator = zig.stackCharAllocator(fallback_allocator);
-    const char_allocator = stack_oschar_allocator.get();
+    var stack_oschar: [zig.string_stack_size]u8 = undefined;
+    var stack_oschar_allocator = zig.stackCharAllocator(&stack_oschar, fallback_allocator);
+    const char_allocator = stack_oschar_allocator.allocator();
 
     var area_allocator = std.heap.ArenaAllocator.init(char_allocator);
     defer area_allocator.deinit();
@@ -60,4 +61,9 @@ pub fn getDialogueEventCustomPropertyValue(in_event_id: typedefs.AkUniqueID, in_
     );
 
     return out_value;
+}
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
 }

@@ -12,11 +12,11 @@ pub const AkStreamMgrSettings = extern struct {
     dummy: u8 = 0,
 
     pub inline fn fromC(value: c.WWISEC_AkStreamMgrSettings) AkStreamMgrSettings {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkStreamMgrSettings, value);
     }
 
     pub fn toC(self: AkStreamMgrSettings) c.WWISEC_AkStreamMgrSettings {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AkStreamMgrSettings, self);
     }
 
     comptime {
@@ -37,11 +37,11 @@ pub const AkDeviceSettings = extern struct {
     max_cache_pinned_bytes: u32 = 0,
 
     pub inline fn fromC(value: c.WWISEC_AkDeviceSettings) AkDeviceSettings {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkDeviceSettings, value);
     }
 
     pub fn toC(self: AkDeviceSettings) c.WWISEC_AkDeviceSettings {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AkDeviceSettings, self);
     }
 
     comptime {
@@ -56,11 +56,11 @@ pub const AkFileDesc = extern struct {
     device_id: typedefs.AkDeviceID = 0,
 
     pub inline fn fromC(value: c.WWISEC_AkFileDesc) AkFileDesc {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkFileDesc, value);
     }
 
     pub fn toC(self: AkFileDesc) c.WWISEC_AkFileDesc {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AkFileDesc, self);
     }
 
     comptime {
@@ -74,11 +74,11 @@ pub const AkIOTransferInfo = extern struct {
     requested_size: u32 = 0,
 
     pub inline fn fromC(value: c.WWISEC_AkIOTransferInfo) AkIOTransferInfo {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkIOTransferInfo, value);
     }
 
     pub fn toC(self: AkIOTransferInfo) c.WWISEC_AkIOTransferInfo {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AkIOTransferInfo, self);
     }
 
     comptime {
@@ -96,11 +96,11 @@ pub const AkAsyncIOTransferInfo = extern struct {
     user_data: ?*anyopaque = null,
 
     pub inline fn fromC(value: c.WWISEC_AkAsyncIOTransferInfo) AkAsyncIOTransferInfo {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkAsyncIOTransferInfo, value);
     }
 
     pub fn toC(self: AkAsyncIOTransferInfo) c.WWISEC_AkAsyncIOTransferInfo {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AkAsyncIOTransferInfo, self);
     }
 
     comptime {
@@ -125,11 +125,11 @@ pub const AkIoHeuristics = extern struct {
     priority: typedefs.AkPriority = 0,
 
     pub inline fn fromC(value: c.WWISEC_AkIoHeuristics) AkIoHeuristics {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkIoHeuristics, value);
     }
 
     pub fn toC(self: AkIoHeuristics) c.WWISEC_AkIoHeuristics {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AkIoHeuristics, self);
     }
 
     comptime {
@@ -353,8 +353,9 @@ pub fn getDefaultDeviceSettings(out_settings: *AkDeviceSettings) void {
 }
 
 pub fn setCurrentLanguage(fallback_allocator: std.mem.Allocator, language_name: []const u8) zig.WwiseError!void {
-    var stack_oschar_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_oschar_allocator.get();
+    var stack_oschar: [zig.string_stack_size]u8 = undefined;
+    var stack_oschar_allocator = zig.stackCharAllocator(&stack_oschar, fallback_allocator);
+    var allocator = stack_oschar_allocator.allocator();
 
     const raw_language_name = zig.toOSChar(allocator, language_name) catch return zig.WwiseError.Fail;
     defer allocator.free(raw_language_name);
@@ -382,4 +383,11 @@ pub fn removeLanguageChangeObserver(in_cookie: ?*anyopaque) void {
 
 pub fn flushAllCaches() void {
     c.WWISEC_AK_StreamMgr_FlushAllCaches();
+}
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
+
+    zig.refWwiseMarshalling(@This());
 }

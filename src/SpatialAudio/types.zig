@@ -42,11 +42,11 @@ pub const AkSpatialAudioID = extern struct {
     id: c.AkSpatialAudioID = std.math.maxInt(c.AkSpatialAudioID),
 
     pub inline fn fromC(value: c.AkSpatialAudioID) AkSpatialAudioID {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkSpatialAudioID, value);
     }
 
     pub inline fn toC(self: AkSpatialAudioID) c.AkSpatialAudioID {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkSpatialAudioID, self);
     }
 
     pub fn isValid(self: AkSpatialAudioID) bool {
@@ -64,11 +64,11 @@ pub const AkRoomID = extern struct {
     const OutdoorsGameObjID = c.WWISEC_AkRoomID_OutdoorsGameObjID;
 
     pub fn fromC(value: c.AkRoomID) AkRoomID {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkRoomID, value);
     }
 
     pub fn toC(self: AkRoomID) c.AkRoomID {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkRoomID, self);
     }
 
     pub fn isValid(self: AkRoomID) bool {
@@ -95,11 +95,11 @@ pub const AkImageSourceName = extern struct {
     name: ?[*:0]u8 = null,
 
     pub inline fn fromC(value: c.AkImageSourceName) AkImageSourceName {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkImageSourceName, value);
     }
 
     pub inline fn toC(self: AkImageSourceName) c.AkImageSourceName {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkImageSourceName, self);
     }
 
     comptime {
@@ -131,11 +131,11 @@ pub const AkSpatialAudioInitSettings = extern struct {
     clustering_dead_zone_distance: f32 = 10.0,
 
     pub inline fn fromC(value: c.AkSpatialAudioInitSettings) AkSpatialAudioInitSettings {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkSpatialAudioInitSettings, value);
     }
 
     pub inline fn toC(self: AkSpatialAudioInitSettings) c.AkSpatialAudioInitSettings {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkSpatialAudioInitSettings, self);
     }
 
     comptime {
@@ -158,11 +158,11 @@ pub const AkImageSourceParams = extern struct {
     // properly
 
     // pub inline fn fromC(value: c.AkImageSourceParams) AkImageSourceParams {
-    //     return @bitCast(value);
+    //     return zig.reinterpretCast(AkImageSourceParams, value);
     // }
 
     // pub inline fn toC(self: AkImageSourceParams) c.AkImageSourceParams {
-    //     return @bitCast(self);
+    //     return zig.reinterpretCast(c.AkImageSourceParams, self);
     // }
 
     // comptime {
@@ -175,11 +175,11 @@ pub const AkImageSourceTexture = extern struct {
     texture_ids: [AK_MAX_NUM_TEXTURE]typedefs.AkUniqueID = undefined,
 
     pub inline fn fromC(value: c.AkImageSourceTexture) AkImageSourceTexture {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkImageSourceTexture, value);
     }
 
     pub inline fn toC(self: AkImageSourceTexture) c.AkImageSourceTexture {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkImageSourceTexture, self);
     }
 
     comptime {
@@ -214,11 +214,11 @@ pub const AkExtent = extern struct {
     half_depth: f32 = 0.0,
 
     pub inline fn fromC(value: c.AkExtent) AkExtent {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkExtent, value);
     }
 
     pub inline fn toC(self: AkExtent) c.AkExtent {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkExtent, self);
     }
 
     comptime {
@@ -233,11 +233,11 @@ pub const AkTriangle = extern struct {
     surface: typedefs.AkSurfIdx = AK_INVALID_SURFACE,
 
     pub inline fn fromC(value: c.AkTriangle) AkTriangle {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkTriangle, value);
     }
 
     pub inline fn toC(self: AkTriangle) c.AkTriangle {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkTriangle, self);
     }
 
     comptime {
@@ -251,11 +251,11 @@ pub const AkAcousticSurface = extern struct {
     str_name: ?[*:0]const u8 = null,
 
     pub inline fn fromC(value: c.AkAcousticSurface) AkAcousticSurface {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkAcousticSurface, value);
     }
 
     pub inline fn toC(self: AkAcousticSurface) c.AkAcousticSurface {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkAcousticSurface, self);
     }
 
     comptime {
@@ -274,11 +274,11 @@ pub const AkReflectionPathInfo = extern struct {
     is_occluded: bool = false,
 
     pub inline fn fromC(value: c.AkReflectionPathInfo) AkReflectionPathInfo {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkReflectionPathInfo, value);
     }
 
     pub inline fn toC(self: AkReflectionPathInfo) c.AkReflectionPathInfo {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkReflectionPathInfo, self);
     }
 
     comptime {
@@ -302,11 +302,11 @@ pub const AkDiffractionPathInfo = extern struct {
     gain: f32 = 0.0,
 
     pub inline fn fromC(value: c.AkDiffractionPathInfo) AkDiffractionPathInfo {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkDiffractionPathInfo, value);
     }
 
     pub inline fn toC(self: AkDiffractionPathInfo) c.AkDiffractionPathInfo {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkDiffractionPathInfo, self);
     }
 
     comptime {
@@ -378,21 +378,17 @@ pub const AkGeometryParams = extern struct {
     enable_diffraction: bool align(1) = false,
     enable_diffraction_on_boundary_edges: bool align(1) = false,
 
-    // mlarouche: We can't convert directly from the translate-c AkGeometryParams
-    // because it use #pragma pack(push, 4) on the C side and it is not translated
-    // properly
+    pub inline fn fromC(value: c.AkGeometryParams) AkGeometryParams {
+        return zig.reinterpretCast(AkGeometryParams, value);
+    }
 
-    // pub inline fn fromC(value: c.AkGeometryParams) AkGeometryParams {
-    //     return @bitCast(value);
-    // }
+    pub inline fn toC(self: AkGeometryParams) c.AkGeometryParams {
+        return zig.reinterpretCast(c.AkGeometryParams, self);
+    }
 
-    // pub inline fn toC(self: AkGeometryParams) c.AkGeometryParams {
-    //     return @bitCast(self);
-    // }
-
-    // comptime {
-    //     std.debug.assert(@sizeOf(AkGeometryParams) == @sizeOf(c.AkGeometryParams));
-    // }
+    comptime {
+        std.debug.assert(@sizeOf(AkGeometryParams) == @sizeOf(c.AkGeometryParams));
+    }
 };
 
 pub const AK_DEFAULT_GEOMETRY_POSITION_X = c.AK_DEFAULT_GEOMETRY_POSITION_X;
@@ -449,3 +445,10 @@ pub const AkGeometryInstanceParams = extern struct {
     //     std.debug.assert(@sizeOf(AkGeometryInstanceParams) == @sizeOf(c.AkGeometryInstanceParams));
     // }
 };
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
+
+    zig.refWwiseMarshalling(@This());
+}

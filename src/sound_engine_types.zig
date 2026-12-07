@@ -13,11 +13,11 @@ pub const AkAudioSettings = extern struct {
     num_samples_per_second: u32 = 0,
 
     pub inline fn fromC(value: c.AkAudioSettings) AkAudioSettings {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkAudioSettings, value);
     }
 
     pub inline fn toC(self: AkAudioSettings) c.AkAudioSettings {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkAudioSettings, self);
     }
 
     comptime {
@@ -30,6 +30,8 @@ pub const AkDeviceDescription = struct {
     device_name: []const u8 = &.{},
     device_state_mask: enums.AkAudioDeviceState = .{},
     is_default_device: bool = false,
+
+    pub const IGNORE_MARSHALL_REF = true;
 
     pub fn deinit(self: AkDeviceDescription, allocator: std.mem.Allocator) void {
         if (!std.mem.eql(u8, self.device_name[0..], "")) {
@@ -68,11 +70,11 @@ pub const AkMotionDeviceData = extern struct {
     input_profile: enums.AkMotionInputProfile = .rumble,
 
     pub inline fn fromC(value: c.AkMotionDeviceData) AkMotionDeviceData {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkMotionDeviceData, value);
     }
 
     pub inline fn toC(self: AkMotionDeviceData) c.AkMotionDeviceData {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkMotionDeviceData, self);
     }
 
     comptime {
@@ -88,11 +90,11 @@ pub const Ak3DAudioSinkCapabilities = extern struct {
     multi_channel_objects: bool = false,
 
     pub inline fn fromC(value: c.WWISEC_Ak3DAudioSinkCapabilities) Ak3DAudioSinkCapabilities {
-        return @bitCast(value);
+        return zig.reinterpretCast(Ak3DAudioSinkCapabilities, value);
     }
 
     pub inline fn toC(self: Ak3DAudioSinkCapabilities) c.WWISEC_Ak3DAudioSinkCapabilities {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_Ak3DAudioSinkCapabilities, self);
     }
 
     comptime {
@@ -109,11 +111,11 @@ pub const AkOutputDeviceInfo = extern struct {
     custom_data: ?*anyopaque,
 
     pub inline fn fromC(value: c.WWISEC_AkOutputDeviceInfo) AkOutputDeviceInfo {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkOutputDeviceInfo, value);
     }
 
     pub inline fn toC(self: AkOutputDeviceInfo) c.WWISEC_AkOutputDeviceInfo {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AkOutputDeviceInfo, self);
     }
 
     comptime {
@@ -126,11 +128,11 @@ pub const AkObstructionOcclusionValues = extern struct {
     obstruction: f32 = 0.0,
 
     pub inline fn fromC(value: c.AkObstructionOcclusionValues) AkObstructionOcclusionValues {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkObstructionOcclusionValues, value);
     }
 
     pub inline fn toC(self: AkObstructionOcclusionValues) c.AkObstructionOcclusionValues {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkObstructionOcclusionValues, self);
     }
 
     comptime {
@@ -144,11 +146,11 @@ pub const AkAuxSendValue = extern struct {
     control_value: f32 = 0.0,
 
     pub inline fn fromC(value: c.AkAuxSendValue) AkAuxSendValue {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkAuxSendValue, value);
     }
 
     pub inline fn toC(self: AkAuxSendValue) c.AkAuxSendValue {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkAuxSendValue, self);
     }
 
     comptime {
@@ -202,8 +204,9 @@ pub const AkOutputSettings = extern struct {
     pub fn init(fallback_allocator: std.mem.Allocator, device_shareset: []const u8, optional_args: InitOptionalArgs) !AkOutputSettings {
         var raw_output_settings: c.WWISEC_AkOutputSettings = undefined;
 
-        var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-        var allocator = stack_char_allocator.get();
+        var stack_char: [zig.string_stack_size]u8 = undefined;
+        var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+        var allocator = stack_char_allocator.allocator();
 
         const device_shareset_cstr = try zig.toCString(allocator, device_shareset);
         defer allocator.free(device_shareset_cstr);
@@ -242,10 +245,17 @@ pub const AkCodecDescriptor = extern struct {
     grain_codec_create_func: AkCreateGrainCodecCallback,
 
     pub fn fromC(value: c.WWISEC_AkCodecDescriptor) AkCodecDescriptor {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCodecDescriptor, value);
     }
 
     pub fn toC(self: AkCodecDescriptor) c.WWISEC_AkCodecDescriptor {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AkCodecDescriptor, self);
     }
 };
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
+
+    zig.refWwiseMarshalling(@This());
+}

@@ -138,14 +138,14 @@ pub const AkCmd_PostEvent = extern struct {
 };
 
 pub const AkCmd_RegisterGameObject = extern struct {
-    game_object_id: typedefs.AkGameObjectID = 0,
+    game_object_id: typedefs.AkGameObjectID align(4) = 0,
 
     pub inline fn fromC(value: c.AkCmd_RegisterGameObject) AkCmd_RegisterGameObject {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_RegisterGameObject, value);
     }
 
     pub inline fn toC(self: AkCmd_RegisterGameObject) c.AkCmd_RegisterGameObject {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_RegisterGameObject, self);
     }
 
     comptime {
@@ -156,14 +156,14 @@ pub const AkCmd_RegisterGameObject = extern struct {
 };
 
 pub const AkCmd_UnregisterGameObject = extern struct {
-    game_object_id: typedefs.AkGameObjectID = 0,
+    game_object_id: typedefs.AkGameObjectID align(4) = 0,
 
     pub inline fn fromC(value: c.AkCmd_UnregisterGameObject) AkCmd_UnregisterGameObject {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_UnregisterGameObject, value);
     }
 
     pub inline fn toC(self: AkCmd_UnregisterGameObject) c.AkCmd_UnregisterGameObject {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_UnregisterGameObject, self);
     }
 
     comptime {
@@ -174,15 +174,15 @@ pub const AkCmd_UnregisterGameObject = extern struct {
 };
 
 pub const AkCmd_Callback = extern struct {
-    callback: AkCommandCallbackFunc = null,
-    callback_cookie: ?*anyopaque = null,
+    callback: AkCommandCallbackFunc align(4) = null,
+    callback_cookie: ?*anyopaque align(4) = null,
 
     pub inline fn fromC(value: c.AkCmd_Callback) AkCmd_Callback {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_Callback, value);
     }
 
     pub inline fn toC(self: AkCmd_Callback) c.AkCmd_Callback {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_Callback, self);
     }
 
     comptime {
@@ -325,11 +325,11 @@ pub const AkCmd_SetDefaultListeners = extern struct {
     num_listener_i_ds: u32 = 0,
 
     pub inline fn fromC(value: c.AkCmd_SetDefaultListeners) AkCmd_SetDefaultListeners {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_SetDefaultListeners, value);
     }
 
     pub inline fn toC(self: AkCmd_SetDefaultListeners) c.AkCmd_SetDefaultListeners {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_SetDefaultListeners, self);
     }
 
     comptime {
@@ -340,14 +340,14 @@ pub const AkCmd_SetDefaultListeners = extern struct {
 };
 
 pub const AkCmd_ResetListeners = extern struct {
-    game_object_id: typedefs.AkGameObjectID = 0,
+    game_object_id: typedefs.AkGameObjectID align(4) = 0,
 
     pub inline fn fromC(value: c.AkCmd_ResetListeners) AkCmd_ResetListeners {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_ResetListeners, value);
     }
 
     pub inline fn toC(self: AkCmd_ResetListeners) c.AkCmd_ResetListeners {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_ResetListeners, self);
     }
 
     comptime {
@@ -363,11 +363,11 @@ pub const AkCmd_SetListenerSpatialization = extern struct {
     is_spatialized: u32 = 0,
 
     pub inline fn fromC(value: c.AkCmd_ResetListeners) AkCmd_ResetListeners {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_ResetListeners, value);
     }
 
     pub inline fn toC(self: AkCmd_ResetListeners) c.AkCmd_ResetListeners {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_ResetListeners, self);
     }
 
     comptime {
@@ -448,16 +448,16 @@ pub const AkCmd_SetScalingFactor = extern struct {
 };
 
 pub const AkCmd_SetObjectObstructionAndOcclusion = extern struct {
-    emitter_id: typedefs.AkGameObjectID = 0,
-    listener_id: typedefs.AkGameObjectID = 0,
+    emitter_id: typedefs.AkGameObjectID align(4) = 0,
+    listener_id: typedefs.AkGameObjectID align(4) = 0,
     value: sound_engine_types.AkObstructionOcclusionValues = .{},
 
     pub inline fn fromC(value: c.AkCmd_SetObjectObstructionAndOcclusion) AkCmd_SetObjectObstructionAndOcclusion {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_SetObjectObstructionAndOcclusion, value);
     }
 
     pub inline fn toC(self: AkCmd_SetObjectObstructionAndOcclusion) c.AkCmd_SetObjectObstructionAndOcclusion {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_SetObjectObstructionAndOcclusion, self);
     }
 
     comptime {
@@ -492,15 +492,15 @@ pub const AkCmd_SetMultipleObstructionAndOcclusion = extern struct {
 };
 
 pub const AkCmd_SetDistanceProbe = extern struct {
-    game_object_id: typedefs.AkGameObjectID = 0,
-    distance_probe_id: typedefs.AkGameObjectID = 0,
+    game_object_id: typedefs.AkGameObjectID align(4) = 0,
+    distance_probe_id: typedefs.AkGameObjectID align(4) = 0,
 
     pub inline fn fromC(value: c.AkCmd_SetDistanceProbe) AkCmd_SetDistanceProbe {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_SetDistanceProbe, value);
     }
 
     pub inline fn toC(self: AkCmd_SetDistanceProbe) c.AkCmd_SetDistanceProbe {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_SetDistanceProbe, self);
     }
 
     comptime {
@@ -511,14 +511,14 @@ pub const AkCmd_SetDistanceProbe = extern struct {
 };
 
 pub const AkCmd_StopAll = extern struct {
-    game_object_id: typedefs.AkGameObjectID = 0,
+    game_object_id: typedefs.AkGameObjectID align(4) = 0,
 
     pub inline fn fromC(value: c.AkCmd_StopAll) AkCmd_StopAll {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_StopAll, value);
     }
 
     pub inline fn toC(self: AkCmd_StopAll) c.AkCmd_StopAll {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_StopAll, self);
     }
 
     comptime {
@@ -582,24 +582,24 @@ pub const AkCmd_ExecuteActionOnPlayingID = extern struct {
 };
 
 pub const AkCmd_SeekOnEvent = extern struct {
-    event_id: typedefs.AkUniqueID = 0,
+    event_id: typedefs.AkUniqueID align(4) = 0,
     position: extern union {
         absolute: typedefs.AkTimeMs,
         relative: f32,
     } = .{
         .relative = 0.0,
     },
-    game_object_id: typedefs.AkGameObjectID = 0,
+    game_object_id: typedefs.AkGameObjectID align(4) = 0,
     playing_id: typedefs.AkPlayingID = 0,
     is_position_relative: u8 = 0,
     seek_to_nearest_marker: u8 = 0,
 
     pub inline fn fromC(value: c.AkCmd_SeekOnEvent) AkCmd_SeekOnEvent {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_SeekOnEvent, value);
     }
 
     pub inline fn toC(self: AkCmd_SeekOnEvent) c.AkCmd_SeekOnEvent {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_SeekOnEvent, self);
     }
 
     comptime {
@@ -614,11 +614,11 @@ pub const AkCmd_SetState = extern struct {
     state_id: typedefs.AkStateID = 0,
 
     pub inline fn fromC(value: c.AkCmd_SetState) AkCmd_SetState {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_SetState, value);
     }
 
     pub inline fn toC(self: AkCmd_SetState) c.AkCmd_SetState {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_SetState, self);
     }
 
     comptime {
@@ -629,16 +629,16 @@ pub const AkCmd_SetState = extern struct {
 };
 
 pub const AkCmd_SetSwitch = extern struct {
-    switch_group_id: typedefs.AkSwitchGroupID = 0,
+    switch_group_id: typedefs.AkSwitchGroupID align(4) = 0,
     switch_id: typedefs.AkSwitchStateID = 0,
-    game_object_id: typedefs.AkGameObjectID = 0,
+    game_object_id: typedefs.AkGameObjectID align(4) = 0,
 
     pub inline fn fromC(value: c.AkCmd_SetSwitch) AkCmd_SetSwitch {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_SetSwitch, value);
     }
 
     pub inline fn toC(self: AkCmd_SetSwitch) c.AkCmd_SetSwitch {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_SetSwitch, self);
     }
 
     comptime {
@@ -702,16 +702,16 @@ pub const AkCmd_PostMIDIOnEvent = extern struct {
 };
 
 pub const AkCmd_StopMIDIOnEvent = extern struct {
-    playing_id: typedefs.AkPlayingID = 0,
+    playing_id: typedefs.AkPlayingID align(4) = 0,
     event_id: typedefs.AkUniqueID = 0,
-    game_object_id: typedefs.AkGameObjectID = 0,
+    game_object_id: typedefs.AkGameObjectID align(4) = 0,
 
     pub inline fn fromC(value: c.AkCmd_StopMIDIOnEvent) AkCmd_StopMIDIOnEvent {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_StopMIDIOnEvent, value);
     }
 
     pub inline fn toC(self: AkCmd_StopMIDIOnEvent) c.AkCmd_StopMIDIOnEvent {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_StopMIDIOnEvent, self);
     }
 
     comptime {
@@ -755,11 +755,11 @@ pub const AkCmd_DynamicSequence_Op = extern struct {
     fade_curve: enums.AkCurveInterpolation_u8 = .constant,
 
     pub inline fn fromC(value: c.AkCmd_DynamicSequence_Op) AkCmd_DynamicSequence_Op {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_DynamicSequence_Op, value);
     }
 
     pub inline fn toC(self: AkCmd_DynamicSequence_Op) c.AkCmd_DynamicSequence_Op {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_DynamicSequence_Op, self);
     }
 
     comptime {
@@ -779,11 +779,11 @@ pub const AkCmd_DynamicSequence_Seek = extern struct {
     seek_to_nearest_marker: u8 = 0,
 
     pub inline fn fromC(value: c.AkCmd_DynamicSequence_Seek) AkCmd_DynamicSequence_Seek {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_DynamicSequence_Seek, value);
     }
 
     pub inline fn toC(self: AkCmd_DynamicSequence_Seek) c.AkCmd_DynamicSequence_Seek {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_DynamicSequence_Seek, self);
     }
 
     comptime {
@@ -817,14 +817,14 @@ pub const AkCmd_AddOutput = extern struct {
 };
 
 pub const AkCmd_RemoveOutput = extern struct {
-    output_device_id: typedefs.AkOutputDeviceID = 0,
+    output_device_id: typedefs.AkOutputDeviceID align(4) = 0,
 
     pub inline fn fromC(value: c.AkCmd_RemoveOutput) AkCmd_RemoveOutput {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_RemoveOutput, value);
     }
 
     pub inline fn toC(self: AkCmd_RemoveOutput) c.AkCmd_RemoveOutput {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_RemoveOutput, self);
     }
 
     comptime {
@@ -862,11 +862,11 @@ pub const AkCmd_SetBusAudioDevice = extern struct {
     audio_device_shareset_id: typedefs.AkUniqueID = 0,
 
     pub inline fn fromC(value: c.AkCmd_SetBusAudioDevice) AkCmd_SetBusAudioDevice {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_SetBusAudioDevice, value);
     }
 
     pub inline fn toC(self: AkCmd_SetBusAudioDevice) c.AkCmd_SetBusAudioDevice {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_SetBusAudioDevice, self);
     }
 
     comptime {
@@ -903,11 +903,11 @@ pub const AkCmd_ResetBusConfig = extern struct {
     bus_id: typedefs.AkUniqueID = 0,
 
     pub inline fn fromC(value: c.AkCmd_ResetBusConfig) AkCmd_ResetBusConfig {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_ResetBusConfig, value);
     }
 
     pub inline fn toC(self: AkCmd_ResetBusConfig) c.AkCmd_ResetBusConfig {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_ResetBusConfig, self);
     }
 
     comptime {
@@ -921,11 +921,11 @@ pub const AkCmd_ResetGlobalValues = extern struct {
     unused: u32 = 0,
 
     pub inline fn fromC(value: c.AkCmd_ResetGlobalValues) AkCmd_ResetGlobalValues {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_ResetGlobalValues, value);
     }
 
     pub inline fn toC(self: AkCmd_ResetGlobalValues) c.AkCmd_ResetGlobalValues {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_ResetGlobalValues, self);
     }
 
     comptime {
@@ -959,17 +959,17 @@ pub const AkCmd_SetSidechainMixConfig = extern struct {
 };
 
 pub const AkCmd_SetEffect = extern struct {
-    node_id: u64 = 0,
+    node_id: u64 align(4) = 0,
     node_type: enums.AkNodeType = .default,
     fx_index: u8 = 0,
     fx_shareset_id: typedefs.AkUniqueID = 0,
 
     pub inline fn fromC(value: c.AkCmd_SetEffect) AkCmd_SetEffect {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_SetEffect, value);
     }
 
     pub inline fn toC(self: AkCmd_SetEffect) c.AkCmd_SetEffect {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_SetEffect, self);
     }
 
     comptime {
@@ -1026,16 +1026,16 @@ pub const AkCmd_SetPanningRule = extern struct {
 };
 
 pub const AkCmd_SetSpeakerAngles = extern struct {
-    num_angles: u32 = 0,
+    num_angles: u32 align(4) = 0,
     height_angle: f32 = 0.0,
-    output_id: typedefs.AkOutputDeviceID = 0,
+    output_id: typedefs.AkOutputDeviceID align(4) = 0,
 
     pub inline fn fromC(value: c.AkCmd_SetSpeakerAngles) AkCmd_SetSpeakerAngles {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_SetSpeakerAngles, value);
     }
 
     pub inline fn toC(self: AkCmd_SetSpeakerAngles) c.AkCmd_SetSpeakerAngles {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_SetSpeakerAngles, self);
     }
 
     comptime {
@@ -1049,11 +1049,11 @@ pub const AkCmd_ControlOutputCapture = extern struct {
     is_enabled: u32 = 0,
 
     pub inline fn fromC(value: c.AkCmd_ControlOutputCapture) AkCmd_ControlOutputCapture {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_ControlOutputCapture, value);
     }
 
     pub inline fn toC(self: AkCmd_ControlOutputCapture) c.AkCmd_ControlOutputCapture {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_ControlOutputCapture, self);
     }
 
     comptime {
@@ -1068,11 +1068,11 @@ pub const AkCmd_AddOutputCaptureMarker = extern struct {
     sample_pos: u32 = 0,
 
     pub inline fn fromC(value: c.AkCmd_AddOutputCaptureMarker) AkCmd_AddOutputCaptureMarker {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_AddOutputCaptureMarker, value);
     }
 
     pub inline fn toC(self: AkCmd_AddOutputCaptureMarker) c.AkCmd_AddOutputCaptureMarker {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_AddOutputCaptureMarker, self);
     }
 
     comptime {
@@ -1087,11 +1087,11 @@ pub const AkCmd_ControlOfflineRendering = extern struct {
     frame_time_in_seconds: f32 = 0,
 
     pub inline fn fromC(value: c.AkCmd_ControlOfflineRendering) AkCmd_ControlOfflineRendering {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_ControlOfflineRendering, value);
     }
 
     pub inline fn toC(self: AkCmd_ControlOfflineRendering) c.AkCmd_ControlOfflineRendering {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_ControlOfflineRendering, self);
     }
 
     comptime {
@@ -1105,11 +1105,11 @@ pub const AkCmd_SetRandomSeed = extern struct {
     seed_value: u32 = 0,
 
     pub inline fn fromC(value: c.AkCmd_SetRandomSeed) AkCmd_SetRandomSeed {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_SetRandomSeed, value);
     }
 
     pub inline fn toC(self: AkCmd_SetRandomSeed) c.AkCmd_SetRandomSeed {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_SetRandomSeed, self);
     }
 
     comptime {
@@ -1126,11 +1126,11 @@ pub const AkCmd_ControlEventStreamCache = extern struct {
     inactive_priority: typedefs.AkPriority = 0,
 
     pub inline fn fromC(value: c.AkCmd_ControlEventStreamCache) AkCmd_ControlEventStreamCache {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_ControlEventStreamCache, value);
     }
 
     pub inline fn toC(self: AkCmd_ControlEventStreamCache) c.AkCmd_ControlEventStreamCache {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_ControlEventStreamCache, self);
     }
 
     comptime {
@@ -1146,11 +1146,11 @@ pub const AkCmd_ControlSuspendedState = extern struct {
     transition_time: typedefs.AkTimeMs = 0,
 
     pub inline fn fromC(value: c.AkCmd_ControlSuspendedState) AkCmd_ControlSuspendedState {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_ControlSuspendedState, value);
     }
 
     pub inline fn toC(self: AkCmd_ControlSuspendedState) c.AkCmd_ControlSuspendedState {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_ControlSuspendedState, self);
     }
 
     comptime {
@@ -1164,11 +1164,11 @@ pub const AkCmd_MuteBackgroundMusic = extern struct {
     is_muted: u32 = 0,
 
     pub inline fn fromC(value: c.AkCmd_MuteBackgroundMusic) AkCmd_MuteBackgroundMusic {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_MuteBackgroundMusic, value);
     }
 
     pub inline fn toC(self: AkCmd_MuteBackgroundMusic) c.AkCmd_MuteBackgroundMusic {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_MuteBackgroundMusic, self);
     }
 
     comptime {
@@ -1229,14 +1229,14 @@ pub const AkCmd_SA_RegisterListener = if (wwise_options.use_spatial_audio) exter
 } else extern struct {};
 
 pub const AkCmd_SA_UnregisterListener = if (wwise_options.use_spatial_audio) extern struct {
-    game_object_id: typedefs.AkGameObjectID = 0,
+    game_object_id: typedefs.AkGameObjectID align(4) = 0,
 
     pub inline fn fromC(value: c.AkCmd_SA_UnregisterListener) AkCmd_SA_UnregisterListener {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_SA_UnregisterListener, value);
     }
 
     pub inline fn toC(self: AkCmd_SA_UnregisterListener) c.AkCmd_SA_UnregisterListener {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_SA_UnregisterListener, self);
     }
 
     comptime {
@@ -1272,16 +1272,16 @@ pub const AkCmd_SA_SetImageSource = if (wwise_options.use_spatial_audio) extern 
 } else extern struct {};
 
 pub const AkCmd_SA_RemoveImageSource = if (wwise_options.use_spatial_audio) extern struct {
-    image_source_id: typedefs.AkUniqueID = 0,
+    image_source_id: typedefs.AkUniqueID align(4) = 0,
     aux_bus_id: typedefs.AkUniqueID = 0,
-    game_object_id: typedefs.AkGameObjectID = 0,
+    game_object_id: typedefs.AkGameObjectID align(4) = 0,
 
     pub inline fn fromC(value: c.AkCmd_SA_RemoveImageSource) AkCmd_SA_RemoveImageSource {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_SA_RemoveImageSource, value);
     }
 
     pub inline fn toC(self: AkCmd_SA_RemoveImageSource) c.AkCmd_SA_RemoveImageSource {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_SA_RemoveImageSource, self);
     }
 
     comptime {
@@ -1315,14 +1315,14 @@ pub const AkCmd_SA_ClearImageSources = if (wwise_options.use_spatial_audio) exte
 } else extern struct {};
 
 pub const AkCmd_SA_SetGeometry = if (wwise_options.use_spatial_audio) extern struct {
-    geometry_set_id: SpatialAudio.AkGeometrySetID = .{},
+    geometry_set_id: SpatialAudio.AkGeometrySetID align(4) = .{},
 
     pub inline fn fromC(value: c.AkCmd_SA_SetGeometry) AkCmd_SA_SetGeometry {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_SA_SetGeometry, value);
     }
 
     pub inline fn toC(self: AkCmd_SA_SetGeometry) c.AkCmd_SA_SetGeometry {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_SA_SetGeometry, self);
     }
 
     comptime {
@@ -1333,14 +1333,14 @@ pub const AkCmd_SA_SetGeometry = if (wwise_options.use_spatial_audio) extern str
 } else extern struct {};
 
 pub const AkCmd_SA_RemoveGeometry = if (wwise_options.use_spatial_audio) extern struct {
-    geometry_set_id: SpatialAudio.AkGeometrySetID = .{},
+    geometry_set_id: SpatialAudio.AkGeometrySetID align(4) = .{},
 
     pub inline fn fromC(value: c.AkCmd_SA_RemoveGeometry) AkCmd_SA_RemoveGeometry {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_SA_RemoveGeometry, value);
     }
 
     pub inline fn toC(self: AkCmd_SA_RemoveGeometry) c.AkCmd_SA_RemoveGeometry {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_SA_RemoveGeometry, self);
     }
 
     comptime {
@@ -1374,14 +1374,14 @@ pub const AkCmd_SA_SetGeometryInstance = if (wwise_options.use_spatial_audio) ex
 } else extern struct {};
 
 pub const AkCmd_SA_RemoveGeometryInstance = if (wwise_options.use_spatial_audio) extern struct {
-    geometry_instance_id: SpatialAudio.AkGeometryInstanceID = .{},
+    geometry_instance_id: SpatialAudio.AkGeometryInstanceID align(4) = .{},
 
     pub inline fn fromC(value: c.AkCmd_SA_RemoveGeometryInstance) AkCmd_SA_RemoveGeometryInstance {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_SA_RemoveGeometryInstance, value);
     }
 
     pub inline fn toC(self: AkCmd_SA_RemoveGeometryInstance) c.AkCmd_SA_RemoveGeometryInstance {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_SA_RemoveGeometryInstance, self);
     }
 
     comptime {
@@ -1415,14 +1415,14 @@ pub const AkCmd_SA_SetRoom = if (wwise_options.use_spatial_audio) extern struct 
 } else extern struct {};
 
 pub const AkCmd_SA_RemoveRoom = if (wwise_options.use_spatial_audio) extern struct {
-    room_id: SpatialAudio.AkRoomID = .{},
+    room_id: SpatialAudio.AkRoomID align(4) = .{},
 
     pub inline fn fromC(value: c.AkCmd_SA_RemoveRoom) AkCmd_SA_RemoveRoom {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_SA_RemoveRoom, value);
     }
 
     pub inline fn toC(self: AkCmd_SA_RemoveRoom) c.AkCmd_SA_RemoveRoom {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_SA_RemoveRoom, self);
     }
 
     comptime {
@@ -1529,14 +1529,14 @@ pub const AkCmd_SA_SetPortalToPortalObstruction = if (wwise_options.use_spatial_
 } else extern struct {};
 
 pub const AkCmd_SA_RemovePortal = if (wwise_options.use_spatial_audio) extern struct {
-    portal_id: SpatialAudio.AkPortalID = .{},
+    portal_id: SpatialAudio.AkPortalID align(4) = .{},
 
     pub inline fn fromC(value: c.AkCmd_SA_RemovePortal) AkCmd_SA_RemovePortal {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_SA_RemovePortal, value);
     }
 
     pub inline fn toC(self: AkCmd_SA_RemovePortal) c.AkCmd_SA_RemovePortal {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_SA_RemovePortal, self);
     }
 
     comptime {
@@ -1571,14 +1571,14 @@ pub const AkCmd_SA_SetReverbZone = if (wwise_options.use_spatial_audio) extern s
 } else extern struct {};
 
 pub const AkCmd_SA_RemoveReverbZone = if (wwise_options.use_spatial_audio) extern struct {
-    reverb_zone_room_id: SpatialAudio.AkRoomID = .{},
+    reverb_zone_room_id: SpatialAudio.AkRoomID align(4) = .{},
 
     pub inline fn fromC(value: c.AkCmd_SA_RemoveReverbZone) AkCmd_SA_RemoveReverbZone {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_SA_RemoveReverbZone, value);
     }
 
     pub inline fn toC(self: AkCmd_SA_RemoveReverbZone) c.AkCmd_SA_RemoveReverbZone {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_SA_RemoveReverbZone, self);
     }
 
     comptime {
@@ -1589,15 +1589,15 @@ pub const AkCmd_SA_RemoveReverbZone = if (wwise_options.use_spatial_audio) exter
 } else extern struct {};
 
 pub const AkCmd_SA_SetGameObjectInRoom = if (wwise_options.use_spatial_audio) extern struct {
-    game_object_id: typedefs.AkGameObjectID = 0,
-    room_id: SpatialAudio.AkRoomID = .{},
+    game_object_id: typedefs.AkGameObjectID align(4) = 0,
+    room_id: SpatialAudio.AkRoomID align(4) = .{},
 
     pub inline fn fromC(value: c.AkCmd_SA_SetGameObjectInRoom) AkCmd_SA_SetGameObjectInRoom {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_SA_SetGameObjectInRoom, value);
     }
 
     pub inline fn toC(self: AkCmd_SA_SetGameObjectInRoom) c.AkCmd_SA_SetGameObjectInRoom {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_SA_SetGameObjectInRoom, self);
     }
 
     comptime {
@@ -1608,14 +1608,14 @@ pub const AkCmd_SA_SetGameObjectInRoom = if (wwise_options.use_spatial_audio) ex
 } else extern struct {};
 
 pub const AkCmd_SA_UnsetGameObjectInRoom = if (wwise_options.use_spatial_audio) extern struct {
-    game_object_id: typedefs.AkGameObjectID = 0,
+    game_object_id: typedefs.AkGameObjectID align(4) = 0,
 
     pub inline fn fromC(value: c.AkCmd_SA_UnsetGameObjectInRoom) AkCmd_SA_UnsetGameObjectInRoom {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_SA_UnsetGameObjectInRoom, value);
     }
 
     pub inline fn toC(self: AkCmd_SA_UnsetGameObjectInRoom) c.AkCmd_SA_UnsetGameObjectInRoom {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_SA_UnsetGameObjectInRoom, self);
     }
 
     comptime {
@@ -1626,16 +1626,16 @@ pub const AkCmd_SA_UnsetGameObjectInRoom = if (wwise_options.use_spatial_audio) 
 } else extern struct {};
 
 pub const AkCmd_SA_SetGameObjectRadius = if (wwise_options.use_spatial_audio) extern struct {
-    game_object_id: typedefs.AkGameObjectID = 0,
+    game_object_id: typedefs.AkGameObjectID align(4) = 0,
     outer_radius: f32 = 0,
     inner_radius: f32 = 0,
 
     pub inline fn fromC(value: c.AkCmd_SA_SetGameObjectRadius) AkCmd_SA_SetGameObjectRadius {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_SA_SetGameObjectRadius, value);
     }
 
     pub inline fn toC(self: AkCmd_SA_SetGameObjectRadius) c.AkCmd_SA_SetGameObjectRadius {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_SA_SetGameObjectRadius, self);
     }
 
     comptime {
@@ -1695,11 +1695,11 @@ pub const AkCmd_SA_SetAdjacentRoomBleed = if (wwise_options.use_spatial_audio) e
     adjacentRoomBleed: f32 = 0,
 
     pub inline fn fromC(value: c.AkCmd_SA_SetAdjacentRoomBleed) AkCmd_SA_SetAdjacentRoomBleed {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_SA_SetAdjacentRoomBleed, value);
     }
 
     pub inline fn toC(self: AkCmd_SA_SetAdjacentRoomBleed) c.AkCmd_SA_SetAdjacentRoomBleed {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_SA_SetAdjacentRoomBleed, self);
     }
 
     comptime {
@@ -1714,11 +1714,11 @@ pub const AkCmd_SA_SetReflectionsOrder = if (wwise_options.use_spatial_audio) ex
     update_paths: bool = false,
 
     pub inline fn fromC(value: c.AkCmd_SA_SetReflectionsOrder) AkCmd_SA_SetReflectionsOrder {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_SA_SetReflectionsOrder, value);
     }
 
     pub inline fn toC(self: AkCmd_SA_SetReflectionsOrder) c.AkCmd_SA_SetReflectionsOrder {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_SA_SetReflectionsOrder, self);
     }
 
     comptime {
@@ -1733,11 +1733,11 @@ pub const AkCmd_SA_SetDiffractionOrder = if (wwise_options.use_spatial_audio) ex
     update_paths: bool = false,
 
     pub inline fn fromC(value: c.AkCmd_SA_SetDiffractionOrder) AkCmd_SA_SetDiffractionOrder {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_SA_SetDiffractionOrder, value);
     }
 
     pub inline fn toC(self: AkCmd_SA_SetDiffractionOrder) c.AkCmd_SA_SetDiffractionOrder {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_SA_SetDiffractionOrder, self);
     }
 
     comptime {
@@ -1751,11 +1751,11 @@ pub const AkCmd_SA_SetMaxGlobalReflectionPaths = if (wwise_options.use_spatial_a
     max_reflection_paths: u32 = 0,
 
     pub inline fn fromC(value: c.AkCmd_SA_SetMaxGlobalReflectionPaths) AkCmd_SA_SetMaxGlobalReflectionPaths {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_SA_SetMaxGlobalReflectionPaths, value);
     }
 
     pub inline fn toC(self: AkCmd_SA_SetMaxGlobalReflectionPaths) c.AkCmd_SA_SetMaxGlobalReflectionPaths {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_SA_SetMaxGlobalReflectionPaths, self);
     }
 
     comptime {
@@ -1769,11 +1769,11 @@ pub const AkCmd_SA_SetMaxEmitterRoomAuxSends = if (wwise_options.use_spatial_aud
     max_emitter_room_aux_sends: u32 = 0,
 
     pub inline fn fromC(value: c.AkCmd_SA_SetMaxEmitterRoomAuxSends) AkCmd_SA_SetMaxEmitterRoomAuxSends {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_SA_SetMaxEmitterRoomAuxSends, value);
     }
 
     pub inline fn toC(self: AkCmd_SA_SetMaxEmitterRoomAuxSends) c.AkCmd_SA_SetMaxEmitterRoomAuxSends {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_SA_SetMaxEmitterRoomAuxSends, self);
     }
 
     comptime {
@@ -1833,11 +1833,11 @@ pub const AkCmd_SA_SetTransmissionOperation = if (wwise_options.use_spatial_audi
     operation: u32 = 0,
 
     pub inline fn fromC(value: c.AkCmd_SA_SetTransmissionOperation) AkCmd_SA_SetTransmissionOperation {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_SA_SetTransmissionOperation, value);
     }
 
     pub inline fn toC(self: AkCmd_SA_SetTransmissionOperation) c.AkCmd_SA_SetTransmissionOperation {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_SA_SetTransmissionOperation, self);
     }
 
     comptime {
@@ -1851,11 +1851,11 @@ pub const AkCmd_SA_SetNumberOfPrimaryRays = if (wwise_options.use_spatial_audio)
     nb_primary_rays: u32 = 0,
 
     pub inline fn fromC(value: c.AkCmd_SA_SetNumberOfPrimaryRays) AkCmd_SA_SetNumberOfPrimaryRays {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_SA_SetNumberOfPrimaryRays, value);
     }
 
     pub inline fn toC(self: AkCmd_SA_SetNumberOfPrimaryRays) c.AkCmd_SA_SetNumberOfPrimaryRays {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_SA_SetNumberOfPrimaryRays, self);
     }
 
     comptime {
@@ -1869,11 +1869,11 @@ pub const AkCmd_SA_SetLoadBalancingSpread = if (wwise_options.use_spatial_audio)
     nb_frames: u32 = 0,
 
     pub inline fn fromC(value: c.AkCmd_SA_SetLoadBalancingSpread) AkCmd_SA_SetLoadBalancingSpread {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_SA_SetLoadBalancingSpread, value);
     }
 
     pub inline fn toC(self: AkCmd_SA_SetLoadBalancingSpread) c.AkCmd_SA_SetLoadBalancingSpread {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_SA_SetLoadBalancingSpread, self);
     }
 
     comptime {
@@ -1887,11 +1887,11 @@ pub const AkCmd_SA_ResetStochasticEngine = if (wwise_options.use_spatial_audio) 
     unused: u32 = 0,
 
     pub inline fn fromC(value: c.AkCmd_SA_ResetStochasticEngine) AkCmd_SA_ResetStochasticEngine {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCmd_SA_ResetStochasticEngine, value);
     }
 
     pub inline fn toC(self: AkCmd_SA_ResetStochasticEngine) c.AkCmd_SA_ResetStochasticEngine {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCmd_SA_ResetStochasticEngine, self);
     }
 
     comptime {
@@ -1907,7 +1907,7 @@ pub const AkCommandBufferHeader = extern struct {
     completion_callback: AkCommandCallbackFunc = null,
     completion_callback_cookie: ?*anyopaque = null,
 
-    pub inline fn fromC(value: ?*anyopaque) *AkCommandBufferHeader {
+    pub inline fn fromC(value: ?*anyopaque) ?*AkCommandBufferHeader {
         return @ptrCast(@alignCast(value));
     }
 
@@ -1927,11 +1927,11 @@ pub const AkCommandHeader = extern struct {
     result: enums.AKRESULT_u16 = .success,
 
     pub inline fn fromC(value: c.AkCommandHeader) AkCommandHeader {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCommandHeader, value);
     }
 
     pub inline fn toC(self: AkCommandHeader) c.AkCommandHeader {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCommandHeader, self);
     }
 
     comptime {
@@ -1949,14 +1949,21 @@ pub const AkCommandBufferIterator = extern struct {
     }
 
     pub inline fn fromC(value: c.AkCommandBufferIterator) AkCommandBufferIterator {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCommandBufferIterator, value);
     }
 
     pub inline fn toC(self: AkCommandBufferIterator) c.AkCommandBufferIterator {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkCommandBufferIterator, self);
     }
 
     comptime {
         std.debug.assert(@sizeOf(AkCommandBufferIterator) == @sizeOf(c.AkCommandBufferIterator));
     }
 };
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
+
+    zig.refWwiseMarshalling(@This());
+}

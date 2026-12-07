@@ -63,8 +63,9 @@ pub const IAkGlobalPluginContext = opaque {
     }
 
     pub fn postMonitorMessage(self: *IAkGlobalPluginContext, fallback_allocator: std.mem.Allocator, in_error: []const u8, in_error_level: Monitor.ErrorLevel) zig.WwiseError!void {
-        var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-        var allocator = stack_char_allocator.get();
+        var stack_char: [zig.string_stack_size]u8 = undefined;
+        var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+        var allocator = stack_char_allocator.allocator();
 
         const raw_error = zig.toCString(allocator, in_error) catch return zig.WwiseError.Fail;
         defer allocator.free(raw_error);
@@ -272,8 +273,9 @@ pub const IAkGlobalPluginContext = opaque {
     }
 
     pub fn getIDFromString(self: *const IAkGlobalPluginContext, fallback_allocator: std.mem.Allocator, in_string: []const u8) !u32 {
-        var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-        var allocator = stack_char_allocator.get();
+        var stack_char: [zig.string_stack_size]u8 = undefined;
+        var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+        var allocator = stack_char_allocator.allocator();
 
         const raw_string = try zig.toCString(allocator, in_string);
         defer allocator.free(raw_string);
@@ -412,3 +414,8 @@ pub const IAkGlobalPluginContext = opaque {
 
 pub const IAkPlugin = opaque {};
 pub const IAkPluginParam = opaque {};
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
+}

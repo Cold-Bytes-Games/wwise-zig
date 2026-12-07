@@ -4,6 +4,7 @@ const constants = @import("../constants.zig");
 const spatial_audio_types = @import("types.zig");
 const std = @import("std");
 const typedefs = @import("../typedefs.zig");
+const zig = @import("../zig.zig");
 
 pub const AkReflectImageSource = extern struct {
     id: typedefs.AkImageSourceID = std.math.maxInt(u32),
@@ -49,3 +50,10 @@ pub const AkReflectGameData = extern struct {
     //     std.debug.assert(@sizeOf(AkReflectGameData) == @sizeOf(c.WWISEC_AkReflectGameData));
     // }
 };
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
+
+    zig.refWwiseMarshalling(@This());
+}

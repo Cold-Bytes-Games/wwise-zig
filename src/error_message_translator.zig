@@ -72,3 +72,10 @@ pub const AkErrorMessageTranslator = opaque {
         c.WWISEC_AkErrorMessageTranslator_DestroyInstance(@ptrCast(instance));
     }
 };
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
+
+    zig.refWwiseMarshalling(@This());
+}

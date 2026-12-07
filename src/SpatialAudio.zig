@@ -100,8 +100,9 @@ pub const SetImageSourceOptionalArgs = struct {
 };
 
 pub fn setImageSource(fallback_allocator: std.mem.Allocator, in_src_id: typedefs.AkImageSourceID, in_info: *const AkImageSourceSettings, in_name: []const u8, optional_args: SetImageSourceOptionalArgs) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_name = zig.toCString(allocator, in_name) catch return zig.WwiseError.Fail;
     defer allocator.free(raw_name);
@@ -439,4 +440,9 @@ pub fn resetStochasticEngine() zig.WwiseError!void {
     return zig.handleAkResult(
         c.WWISEC_AK_SpatialAudio_ResetStochasticEngine(),
     );
+}
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
 }

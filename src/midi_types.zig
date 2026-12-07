@@ -1,5 +1,6 @@
 const c = @import("wwise_c");
 const std = @import("std");
+const zig = @import("zig.zig");
 
 pub const AkMidiChannelNo = c.AkMidiChannelNo;
 pub const AkMidiNoteNo = c.AkMidiNoteNo;
@@ -132,11 +133,11 @@ pub const AkMIDIGen = extern struct {
     by_param2: u8,
 
     pub inline fn fromC(value: c.AkMIDIGen) AkMIDIGen {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkMIDIGen, value);
     }
 
     pub inline fn toC(self: AkMIDIGen) c.AkMIDIGen {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkMIDIGen, self);
     }
 };
 
@@ -145,11 +146,11 @@ pub const AkMIDINote = extern struct {
     by_velocity: u8,
 
     pub inline fn fromC(value: c.AkMIDINote) AkMIDINote {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkMIDINote, value);
     }
 
     pub inline fn toC(self: AkMIDINote) c.AkMIDINote {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkMIDINote, self);
     }
 };
 
@@ -158,11 +159,11 @@ pub const AkMIDICC = extern struct {
     by_value: u8,
 
     pub inline fn fromC(value: c.AkMIDICC) AkMIDICC {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkMIDICC, value);
     }
 
     pub inline fn toC(self: AkMIDICC) c.AkMIDICC {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkMIDICC, self);
     }
 };
 
@@ -171,11 +172,11 @@ pub const AkMIDIPitchbend = extern struct {
     by_value_msb: u8,
 
     pub inline fn fromC(value: c.AkMIDIPitchbend) AkMIDIPitchbend {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkMIDIPitchbend, value);
     }
 
     pub inline fn toC(self: AkMIDIPitchbend) c.AkMIDIPitchbend {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkMIDIPitchbend, self);
     }
 };
 
@@ -184,11 +185,11 @@ pub const AkMIDINoteAftertouch = extern struct {
     by_value: u8,
 
     pub inline fn fromC(value: c.AkMIDINoteAftertouch) AkMIDINoteAftertouch {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkMIDINoteAftertouch, value);
     }
 
     pub inline fn toC(self: AkMIDINoteAftertouch) c.AkMIDINoteAftertouch {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkMIDINoteAftertouch, self);
     }
 };
 
@@ -196,11 +197,11 @@ pub const AkMIDIChannelAftertouch = extern struct {
     by_value: u8,
 
     pub inline fn fromC(value: c.AkMIDIChannelAftertouch) AkMIDIChannelAftertouch {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkMIDIChannelAftertouch, value);
     }
 
     pub inline fn toC(self: AkMIDIChannelAftertouch) c.AkMIDIChannelAftertouch {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkMIDIChannelAftertouch, self);
     }
 };
 
@@ -208,11 +209,11 @@ pub const AkMIDIProgramChange = extern struct {
     by_program_num: u8,
 
     pub inline fn fromC(value: c.AkMIDIProgramChange) AkMIDIProgramChange {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkMIDIProgramChange, value);
     }
 
     pub inline fn toC(self: AkMIDIProgramChange) c.AkMIDIProgramChange {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkMIDIProgramChange, self);
     }
 };
 
@@ -221,11 +222,11 @@ pub const AkMIDIWwiseCmd = extern struct {
     arg: u32,
 
     pub inline fn fromC(value: c.AkMIDIWwiseCmd) AkMIDIWwiseCmd {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkMIDIWwiseCmd, value);
     }
 
     pub inline fn toC(self: AkMIDIWwiseCmd) c.AkMIDIWwiseCmd {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkMIDIWwiseCmd, self);
     }
 };
 
@@ -244,11 +245,11 @@ pub const AkMIDIEvent = extern struct {
     },
 
     pub inline fn fromC(value: c.AkMIDIEvent) AkMIDIEvent {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkMIDIEvent, value);
     }
 
     pub inline fn toC(self: AkMIDIEvent) c.AkMIDIEvent {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.AkMIDIEvent, self);
     }
 
     comptime {
@@ -273,3 +274,10 @@ pub const AkMIDIPost = extern struct {
     //     std.debug.assert(@sizeOf(AkMIDIPost) == @sizeOf(c.AkMIDIPost));
     // }
 };
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
+
+    zig.refWwiseMarshalling(@This());
+}

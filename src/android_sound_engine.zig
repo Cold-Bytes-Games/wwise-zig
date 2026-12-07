@@ -24,3 +24,8 @@ pub fn getFastPathSettings(allocator: std.mem.Allocator, in_settings: *settings.
 
     in_settings.* = settings.AkInitSettings.fromC(allocator, raw_init_settings);
 }
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
+}

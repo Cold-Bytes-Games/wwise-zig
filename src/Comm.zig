@@ -47,11 +47,11 @@ pub const AkCommSettings = extern struct {
     }
 
     pub inline fn fromC(value: c.WWISEC_AkCommSettings) AkCommSettings {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkCommSettings, value);
     }
 
     pub inline fn toC(self: AkCommSettings) c.WWISEC_AkCommSettings {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AkCommSettings, self);
     }
 
     comptime {
@@ -86,4 +86,11 @@ pub fn getCurrentSettings() *const AkCommSettings {
 
 pub fn getCommandPort() u16 {
     return c.WWISEC_AK_Comm_GetCommandPort();
+}
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
+
+    zig.refWwiseMarshalling(@This());
 }

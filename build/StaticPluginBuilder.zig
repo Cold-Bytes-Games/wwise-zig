@@ -1,6 +1,6 @@
 const std = @import("std");
 
-step: *std.Build.Step.WriteFile,
+write_file: *std.Build.Step.WriteFile,
 file_path: std.Build.LazyPath,
 
 const StaticPluginBuilder = @This();
@@ -27,7 +27,7 @@ pub fn create(b: *std.Build, options: Options) !StaticPluginBuilder {
 
     const write_file_step = b.addWriteFiles();
     return .{
-        .step = write_file_step,
+        .write_file = write_file_step,
         .file_path = write_file_step.add("wwise_c_static_plugins.cpp", output_allocating_writer.written()),
     };
 }

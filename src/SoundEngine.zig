@@ -30,11 +30,11 @@ pub const AkSourceSettings = extern struct {
     media_size: u32 = 0,
 
     pub inline fn fromC(value: c.WWISEC_AkSourceSettings) AkSourceSettings {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkSourceSettings, value);
     }
 
     pub inline fn toC(self: AkSourceSettings) c.WWISEC_AkSourceSettings {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AkSourceSettings, self);
     }
 
     comptime {
@@ -50,11 +50,11 @@ pub const AkSourcePosition = extern struct {
     update_buffer_tick: u32 = 0,
 
     pub inline fn fromC(value: c.WWISEC_AkSourcePosition) AkSourcePosition {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkSourcePosition, value);
     }
 
     pub inline fn toC(self: AkSourcePosition) c.WWISEC_AkSourcePosition {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AkSourcePosition, self);
     }
 
     comptime {
@@ -232,8 +232,9 @@ pub fn registerPlugin(in_type: enums.AkPluginType, in_company_id: u32, in_plugin
 }
 
 pub fn registerPluginDLL(fallback_allocator: std.mem.Allocator, in_dll_name: []const u8, in_dll_path_opt: ?[]const u8) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    const allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    const allocator = stack_char_allocator.allocator();
 
     var area_allocator = std.heap.ArenaAllocator.init(allocator);
     defer area_allocator.deinit();
@@ -316,8 +317,9 @@ pub fn unregisterAudioDeviceStatusCallback() zig.WwiseError!void {
 }
 
 pub fn getIDFromString(fallback_allocator: std.mem.Allocator, string: []const u8) !u32 {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_string = try zig.toCString(allocator, string);
     defer allocator.free(raw_string);
@@ -388,8 +390,9 @@ pub fn postEventID(in_eventID: typedefs.AkUniqueID, game_object_id: typedefs.AkG
 }
 
 pub fn postEventString(fallback_allocator: std.mem.Allocator, in_event_name: []const u8, game_object_id: typedefs.AkGameObjectID, optional_args: PostEventOptionalArgs) !typedefs.AkPlayingID {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var char_allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var char_allocator = stack_char_allocator.allocator();
 
     const raw_event_name = try zig.toCString(char_allocator, in_event_name);
     defer char_allocator.free(raw_event_name);
@@ -463,8 +466,9 @@ pub fn executeActionOnEventID(in_event_id: typedefs.AkUniqueID, in_action_type: 
 }
 
 pub fn executeActionOnEventString(fallback_allocator: std.mem.Allocator, in_event_name: []const u8, in_action_type: enums.AkActionOnEventType, optional_args: ExecuteActionOnEventOptionalArgs) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_event_name = zig.toCString(allocator, in_event_name) catch return zig.WwiseError.Fail;
     defer allocator.free(raw_event_name);
@@ -535,8 +539,9 @@ pub fn pinEventInStreamCacheID(in_event_id: typedefs.AkUniqueID, in_active_prior
 }
 
 pub fn pinEventInStreamCacheString(fallback_allocator: std.mem.Allocator, in_event_name: []const u8, in_active_priority: typedefs.AkPriority, in_inactive_priority: typedefs.AkPriority) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_event_name = zig.toCString(allocator, in_event_name) catch return zig.WwiseError.Fail;
     defer allocator.free(raw_event_name);
@@ -557,8 +562,9 @@ pub fn unpinEventInStreamCacheID(in_event_id: typedefs.AkUniqueID) zig.WwiseErro
 }
 
 pub fn unpinEventInStreamCacheString(fallback_allocator: std.mem.Allocator, in_event_name: []const u8) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_event_name = zig.toCString(allocator, in_event_name) catch return zig.WwiseError.Fail;
     defer allocator.free(raw_event_name);
@@ -579,8 +585,9 @@ pub fn getBufferStatusForPinnedEventID(in_event_id: typedefs.AkUniqueID, out_per
 }
 
 pub fn getBufferStatusForPinnedEventString(fallback_allocator: std.mem.Allocator, in_event_name: []const u8, out_percent_buffered: *f32, out_cache_pinned_memory_full: *bool) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_event_name = zig.toCString(allocator, in_event_name) catch return zig.WwiseError.Fail;
     defer allocator.free(raw_event_name);
@@ -612,8 +619,9 @@ pub fn seekOnEventTimeID(in_event_id: typedefs.AkUniqueID, in_game_object: typed
 }
 
 pub fn seekOnEventTimeString(fallback_allocator: std.mem.Allocator, in_event_name: []const u8, in_game_object: typedefs.AkGameObjectID, in_position: typedefs.AkTimeMs, optional_args: SeekOnEventOptionalArgs) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_event_name = zig.toCString(allocator, in_event_name) catch return zig.WwiseError.Fail;
     defer allocator.free(raw_event_name);
@@ -642,8 +650,9 @@ pub fn seekOnEventPercentID(in_event_id: typedefs.AkUniqueID, in_game_object: ty
 }
 
 pub fn seekOnEventPercentString(fallback_allocator: std.mem.Allocator, in_event_name: []const u8, in_game_object: typedefs.AkGameObjectID, in_percent: f32, optional_args: SeekOnEventOptionalArgs) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_event_name = zig.toCString(allocator, in_event_name) catch return zig.WwiseError.Fail;
     defer allocator.free(raw_event_name);
@@ -795,8 +804,9 @@ pub fn registerGameObj(in_game_object_id: typedefs.AkGameObjectID) zig.WwiseErro
 }
 
 pub fn registerGameObjWithName(fallback_allocator: std.mem.Allocator, in_game_object_id: typedefs.AkGameObjectID, in_name: []const u8) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_name = zig.toCString(allocator, in_name) catch return zig.WwiseError.Fail;
     defer allocator.free(raw_name);
@@ -969,8 +979,9 @@ pub fn decodeBank(in_memory_bank: ?*const anyopaque, in_memory_bank_size: u32, i
 }
 
 pub fn loadBankAsyncString(fallback_allocator: std.mem.Allocator, in_bank_name: []const u8, in_bank_callback: callback_types.AkBankCallbackFunc, in_cookie: ?*anyopaque, optional_args: LoadBankOptionalArgs) zig.WwiseError!typedefs.AkBankID {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_bank_name = zig.toCString(allocator, in_bank_name) catch return zig.WwiseError.Fail;
     defer allocator.free(raw_bank_name);
@@ -1049,8 +1060,9 @@ pub const UnloadBankOptionalArgs = struct {
 };
 
 pub fn unloadBankString(fallback_allocator: std.mem.Allocator, in_bank_name: []const u8, in_memory_bank: ?*const anyopaque, optional_args: UnloadBankOptionalArgs) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_bank_name = zig.toCString(allocator, in_bank_name) catch return zig.WwiseError.Fail;
     defer allocator.free(raw_bank_name);
@@ -1067,8 +1079,9 @@ pub fn unloadBankID(in_bank_id: typedefs.AkBankID, in_memory_bank: ?*const anyop
 }
 
 pub fn unloadBankAsyncString(fallback_allocator: std.mem.Allocator, in_bank_name: []const u8, in_memory_bank: ?*const anyopaque, in_bank_callback: callback_types.AkBankCallbackFunc, in_cookie: ?*anyopaque, optional_args: UnloadBankOptionalArgs) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_bank_name = zig.toCString(allocator, in_bank_name) catch return zig.WwiseError.Fail;
     defer allocator.free(raw_bank_name);
@@ -1111,8 +1124,9 @@ pub fn prepareBankString(
     in_bank_name: []const u8,
     optional_args: PrepareBankOptionalArgs,
 ) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_bank_name = zig.toCString(allocator, in_bank_name) catch return zig.WwiseError.Fail;
     defer allocator.free(raw_bank_name);
@@ -1150,8 +1164,9 @@ pub fn prepareBankAsyncString(
     in_cookie: ?*anyopaque,
     optional_args: PrepareBankOptionalArgs,
 ) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_bank_name = zig.toCString(allocator, in_bank_name) catch return zig.WwiseError.Fail;
     defer allocator.free(raw_bank_name);
@@ -1194,8 +1209,9 @@ pub fn clearPreparedEvents() zig.WwiseError!void {
 }
 
 pub fn prepareEventString(fallback_allocator: std.mem.Allocator, in_preparation_type: PreparationType, in_event_names: []const []const u8) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    const char_allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    const char_allocator = stack_char_allocator.allocator();
 
     var area_allocator = std.heap.ArenaAllocator.init(char_allocator);
     defer area_allocator.deinit();
@@ -1236,8 +1252,9 @@ pub fn prepareEventAsyncString(
     in_bank_callback: callback_types.AkBankCallbackFunc,
     in_cookie: ?*anyopaque,
 ) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    const char_allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    const char_allocator = stack_char_allocator.allocator();
 
     var area_allocator = std.heap.ArenaAllocator.init(char_allocator);
     defer area_allocator.deinit();
@@ -1285,8 +1302,9 @@ pub fn prepareBusString(
     in_preparation_type: PreparationType,
     in_bus_names: [][]const u8,
 ) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    const char_allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    const char_allocator = stack_char_allocator.allocator();
 
     var area_allocator = std.heap.ArenaAllocator.init(char_allocator);
     defer area_allocator.deinit();
@@ -1327,8 +1345,9 @@ pub fn prepareBusAsyncString(
     in_bank_callback: callback_types.AkBankCallbackFunc,
     in_cookie: ?*anyopaque,
 ) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    const char_allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    const char_allocator = stack_char_allocator.allocator();
 
     var area_allocator = std.heap.ArenaAllocator.init(char_allocator);
     defer area_allocator.deinit();
@@ -1397,8 +1416,9 @@ pub fn prepareGameSyncsString(
     in_group_name: []const u8,
     in_game_sync_names: [][]const u8,
 ) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    const char_allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    const char_allocator = stack_char_allocator.allocator();
 
     var area_allocator = std.heap.ArenaAllocator.init(char_allocator);
     defer area_allocator.deinit();
@@ -1452,8 +1472,9 @@ pub fn prepareGameSyncsAsyncString(
     in_bank_callback: callback_types.AkBankCallbackFunc,
     in_cookie: ?*anyopaque,
 ) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    const char_allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    const char_allocator = stack_char_allocator.allocator();
 
     var area_allocator = std.heap.ArenaAllocator.init(char_allocator);
     defer area_allocator.deinit();
@@ -1590,8 +1611,9 @@ pub fn setRTPCValueID(in_rtpc_id: typedefs.AkRtpcID, in_value: typedefs.AkRtpcVa
 }
 
 pub fn setRTPCValueString(fallback_allocator: std.mem.Allocator, in_rtpc_name: []const u8, in_value: typedefs.AkRtpcValue, optional_args: SetRTPCValueOptionalArgs) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_rtpc_name = zig.toCString(allocator, in_rtpc_name) catch return zig.WwiseError.Fail;
     defer allocator.free(raw_rtpc_name);
@@ -1639,8 +1661,9 @@ pub fn setRTPCValueByPlayingIDString(
     in_playing_id: typedefs.AkPlayingID,
     optional_args: SetRTPCValueByPlayingIDOptionalArgs,
 ) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_rtpc_name = zig.toCString(allocator, in_rtpc_name) catch return zig.WwiseError.Fail;
     defer allocator.free(raw_rtpc_name);
@@ -1677,8 +1700,9 @@ pub fn resetRTPCValueID(in_rtpc_id: typedefs.AkRtpcID, optional_args: ResetRTPCV
 }
 
 pub fn resetRTPCValueString(fallback_allocator: std.mem.Allocator, in_rtpc_name: []const u8, optional_args: ResetRTPCValueOptionalArgs) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_rtpc_name = zig.toCString(allocator, in_rtpc_name) catch return zig.WwiseError.Fail;
     defer allocator.free(raw_rtpc_name);
@@ -1713,8 +1737,9 @@ pub fn resetRTPCValueByPlayingID(in_rtpc_id: typedefs.AkRtpcID, in_playing_id: t
 }
 
 pub fn resetRTPCValueByPlayingIDString(fallback_allocator: std.mem.Allocator, in_rtpc_name: []const u8, in_playing_id: typedefs.AkPlayingID, optional_args: ResetRTPCValueByPlayingIDOptionalArgs) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_rtpc_name = zig.toCString(allocator, in_rtpc_name) catch return zig.WwiseError.Fail;
     defer allocator.free(raw_rtpc_name);
@@ -1737,8 +1762,9 @@ pub fn setSwitchID(in_switch_group: typedefs.AkSwitchGroupID, in_switch_state: t
 }
 
 pub fn setSwitchString(fallback_allocator: std.mem.Allocator, in_switch_group: []const u8, in_switch_state: []const u8, in_game_object_id: typedefs.AkGameObjectID) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_switch_group = zig.toCString(allocator, in_switch_group) catch return zig.WwiseError.Fail;
     defer allocator.free(raw_switch_group);
@@ -1758,8 +1784,9 @@ pub fn postTriggerID(in_trigger_id: typedefs.AkTriggerID, in_game_object_id: typ
 }
 
 pub fn postTriggerString(fallback_allocator: std.mem.Allocator, in_trigger_name: []const u8, in_game_object_id: typedefs.AkGameObjectID) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_trigger_name = zig.toCString(allocator, in_trigger_name) catch return zig.WwiseError.Fail;
     defer allocator.free(raw_trigger_name);
@@ -1776,8 +1803,9 @@ pub fn setStateID(in_state_group: typedefs.AkStateGroupID, in_state: typedefs.Ak
 }
 
 pub fn setStateString(fallback_allocator: std.mem.Allocator, in_state_group: []const u8, in_state: []const u8) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_state_group = zig.toCString(allocator, in_state_group) catch return zig.WwiseError.Fail;
     defer allocator.free(raw_state_group);
@@ -1864,8 +1892,9 @@ pub fn setBusEffectID(in_audio_node_id: typedefs.AkUniqueID, in_fx_index: u32, i
 }
 
 pub fn setBusEffectString(fallback_allocator: std.mem.Allocator, in_bus_name: []const u8, in_fx_index: u32, in_share_set_id: typedefs.AkUniqueID) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_bus_name = zig.toCString(allocator, in_bus_name) catch return zig.WwiseError.Fail;
     defer allocator.free(raw_bus_name);
@@ -1882,8 +1911,9 @@ pub fn resetBusConfigId(in_audio_node_id: typedefs.AkUniqueID) zig.WwiseError!vo
 }
 
 pub fn resetBusConfigString(fallback_allocator: std.mem.Allocator, in_bus_name: []const u8) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_bus_name = zig.toCString(allocator, in_bus_name) catch return zig.WwiseError.Fail;
     defer allocator.free(raw_bus_name);
@@ -1900,8 +1930,9 @@ pub fn setSidechainMixConfigID(in_sidechain_mix_id: typedefs.AkUniqueID, in_chan
 }
 
 pub fn setSidechainMixConfigString(fallback_allocator: std.mem.Allocator, in_sidechain_mix_name: []const u8, in_channel_config: speaker_config.AkChannelConfig) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_sidechain_mix_name = zig.toCString(allocator, in_sidechain_mix_name) catch return zig.WwiseError.Fail;
     defer allocator.free(raw_sidechain_mix_name);
@@ -1924,8 +1955,9 @@ pub fn setBusConfigID(in_audio_node_id: typedefs.AkUniqueID, in_channel_config: 
 }
 
 pub fn setBusConfigString(fallback_allocator: std.mem.Allocator, in_bus_name: []const u8, in_channe_config: speaker_config.AkChannelConfig) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_bus_name = zig.toCString(allocator, in_bus_name) catch return zig.WwiseError.Fail;
     defer allocator.free(raw_bus_name);
@@ -1965,8 +1997,9 @@ pub fn setContainerHistory(in_bytes: ?*IBytes.IReadBytes) zig.WwiseError!void {
 }
 
 pub fn startOutputCapture(fallback_allocator: std.mem.Allocator, in_capture_file_name: []const u8) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_capture_file_name = zig.toOSChar(allocator, in_capture_file_name) catch return zig.WwiseError.Fail;
     defer allocator.free(raw_capture_file_name);
@@ -1986,8 +2019,9 @@ pub const AddOutputCaptureMarkerOptionalArgs = struct {
     sample_pos: u32 = constants.AK_INVALID_SAMPLE_POS,
 };
 pub fn addOutputCaptureMarker(fallback_allocator: std.mem.Allocator, in_marker_text: []const u8, optional_args: AddOutputCaptureMarkerOptionalArgs) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    const allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    const allocator = stack_char_allocator.allocator();
 
     const raw_marker_text = zig.toCString(allocator, in_marker_text) catch return zig.WwiseError.Fail;
 
@@ -2044,8 +2078,9 @@ pub fn unregisterCaptureCallback(in_callback: callback_types.AkCaptureCallbackFu
 }
 
 pub fn startProfilerCapture(fallback_allocator: std.mem.Allocator, in_capture_file_name: []const u8) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_capture_file_name = zig.toOSChar(allocator, in_capture_file_name) catch return zig.WwiseError.Fail;
     defer allocator.free(raw_capture_file_name);
@@ -2105,8 +2140,9 @@ pub fn getOutputID(in_id_shareset: typedefs.AkUniqueID, in_id_device: u32) typed
 }
 
 pub fn getOuputIDString(fallback_allocator: std.mem.Allocator, in_share_set: []const u8, in_id_device: u32) !typedefs.AkOutputDeviceID {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_share_set = try zig.toCString(allocator, in_share_set);
     defer allocator.free(raw_share_set);
@@ -2121,8 +2157,9 @@ pub fn setBusDeviceID(in_id_bus: typedefs.AkUniqueID, in_id_new_device: typedefs
 }
 
 pub fn setBusDeviceString(fallback_allocator: std.mem.Allocator, in_bus_name: []const u8, in_device_name: []const u8) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_bus_name = zig.toCString(allocator, in_bus_name) catch return zig.WwiseError.Fail;
     defer allocator.free(raw_bus_name);
@@ -2257,4 +2294,11 @@ pub fn setAssertHook(in_assert_hook: settings.AkAssertHook) zig.WwiseError!void 
 
 pub fn generatePlayingID() typedefs.AkPlayingID {
     return c.AK_SoundEngine_GeneratePlayingID();
+}
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
+
+    zig.refWwiseMarshalling(@This());
 }

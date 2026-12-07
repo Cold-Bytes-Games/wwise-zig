@@ -1,7 +1,8 @@
 const c = @import("wwise_c");
 const std = @import("std");
+const zig = @import("zig.zig");
 
-pub const Stats = struct {
+pub const Stats = extern struct {
     recent_peak_mem_used: u32 = 0,
     recent_blocks_fetched: u32 = 0,
     mem_allocated: u32 = 0,
@@ -14,11 +15,11 @@ pub const Stats = struct {
     peak_block_size: u32 = 0,
 
     pub inline fn fromC(value: c.WWISEC_AK_BookmarkAlloc_Stats) Stats {
-        return @bitCast(value);
+        return zig.reinterpretCast(Stats, value);
     }
 
     pub inline fn toC(self: Stats) c.WWISEC_AK_BookmarkAlloc_Stats {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AK_BookmarkAlloc_Stats, self);
     }
 
     comptime {
@@ -37,11 +38,11 @@ pub const InitSettings = extern struct {
     debug_standalone_allocs: bool = false,
 
     pub inline fn fromC(value: c.WWISEC_AK_BookmarkAlloc_InitSettings) InitSettings {
-        return @bitCast(value);
+        return zig.reinterpretCast(InitSettings, value);
     }
 
     pub inline fn toC(self: InitSettings) c.WWISEC_AK_BookmarkAlloc_InitSettings {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AK_BookmarkAlloc_InitSettings, self);
     }
 
     comptime {
@@ -51,4 +52,11 @@ pub const InitSettings = extern struct {
 
 pub fn GetStats(out_stats: *Stats) void {
     return c.WWISEC_AK_BookmarkAlloc_GetStats(@ptrCast(out_stats));
+}
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
+
+    zig.refWwiseMarshalling(@This());
 }

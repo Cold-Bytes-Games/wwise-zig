@@ -15,11 +15,11 @@ pub const PlaylistItem = extern struct {
     external_srcs: AkExternalSourceArray = null,
 
     pub inline fn fromC(value: c.WWISEC_AK_SoundEngine_DynamicSequence_PlaylistItem) PlaylistItem {
-        return @bitCast(value);
+        return zig.reinterpretCast(PlaylistItem, value);
     }
 
     pub inline fn toC(self: PlaylistItem) c.WWISEC_AK_SoundEngine_DynamicSequence_PlaylistItem {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AK_SoundEngine_DynamicSequence_PlaylistItem, self);
     }
 
     pub fn setExternalSources(self: *PlaylistItem, external_srcs: []const sound_engine_types.AkExternalSourceInfo) zig.WwiseError!void {
@@ -318,4 +318,11 @@ pub fn unlockPlaylist(in_playing_id: typedefs.AkPlayingID) zig.WwiseError!void {
     return zig.handleAkResult(
         c.WWISEC_AK_SoundEngine_DynamicSequence_UnlockPlaylist(in_playing_id),
     );
+}
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
+
+    zig.refWwiseMarshalling(@This());
 }

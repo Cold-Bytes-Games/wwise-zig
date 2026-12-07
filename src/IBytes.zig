@@ -40,3 +40,8 @@ pub const IWriteBytes = opaque {
         c.WWISEC_AK_IWriteBytes_DestroyInstance(@ptrCast(instance));
     }
 };
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
+}

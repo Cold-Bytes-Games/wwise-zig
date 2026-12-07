@@ -266,7 +266,7 @@ pub fn addGenerateSoundBanksStep(b: *std.Build, wwise_project_path: []const u8, 
     var arg_list = std.array_list.Managed([]const u8).init(b.allocator);
     defer arg_list.deinit();
 
-    const absolute_wwise_project_path = b.pathFromRoot(wwise_project_path);
+    const absolute_wwise_project_path = b.pathResolve(&.{wwise_project_path});
 
     const wwise_sdk_path = getWwiseSDKPath(b, args.override_wwise_sdk_path);
 
@@ -323,13 +323,13 @@ pub const GenerateWwiseIDModuleOptions = struct {
     previous_step: ?*std.Build.Step = null,
 };
 
-pub fn generateWwiseIDModule(b: *std.Build, wwise_id_file_path: []const u8, wwise_zig_module: *std.Build.Module, options: GenerateWwiseIDModuleOptions) *std.Build.Module {
+pub fn generateWwiseIDModule(b: *std.Build, wwise_id_file_path: []const u8, wwise_zig_module: *std.Build.Module, options: GenerateWwiseIDModuleOptions) !*std.Build.Module {
     const generate_id_module_step = try WwiseIDBuilder.create(b, .{
         .id_file_path = wwise_id_file_path,
     });
 
     if (options.previous_step) |previous_step| {
-        generate_id_module_step.step.dependOn(previous_step);
+        generate_id_module_step.write_file.step.dependOn(previous_step);
     }
 
     const id_module = b.createModule(.{

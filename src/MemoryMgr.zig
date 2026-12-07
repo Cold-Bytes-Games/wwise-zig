@@ -42,11 +42,11 @@ pub const CategoryStats = extern struct {
     frees: u32 = 0,
 
     pub inline fn fromC(value: c.WWISEC_AK_MemoryMgr_CategoryStats) CategoryStats {
-        return @bitCast(value);
+        return zig.reinterpretCast(CategoryStats, value);
     }
 
     pub inline fn toC(self: CategoryStats) c.WWISEC_AK_MemoryMgr_CategoryStats {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AK_MemoryMgr_CategoryStats, self);
     }
 
     comptime {
@@ -59,11 +59,11 @@ pub const GlobalStats = extern struct {
     reserved: u64 = 0,
 
     pub inline fn fromC(value: c.WWISEC_AK_MemoryMgr_GlobalStats) GlobalStats {
-        return @bitCast(value);
+        return zig.reinterpretCast(GlobalStats, value);
     }
 
     pub inline fn toC(self: GlobalStats) c.WWISEC_AK_MemoryMgr_GlobalStats {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AK_MemoryMgr_GlobalStats, self);
     }
 
     comptime {
@@ -119,11 +119,11 @@ pub const AkMemSettings = extern struct {
     memory_debug_level: u32 = 0,
 
     pub inline fn fromC(value: c.WWISEC_AkMemSettings) AkMemSettings {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkMemSettings, value);
     }
 
     pub inline fn toC(self: AkMemSettings) c.WWISEC_AkMemSettings {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AkMemSettings, self);
     }
 
     comptime {
@@ -203,4 +203,11 @@ pub fn dumpToFile(fallback_allocator: std.mem.Allocator, filename: []const u8) !
     defer allocator.free(filename_oschar);
 
     c.WWISEC_AK_MemoryMgr_DumpToFile(filename_oschar);
+}
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
+
+    zig.refWwiseMarshalling(@This());
 }

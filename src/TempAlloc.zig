@@ -13,11 +13,11 @@ pub const Stats = extern struct {
     peak_block_used: u32 = 0,
 
     pub inline fn fromC(value: c.WWISEC_AK_TempAlloc_Stats) Stats {
-        return @bitCast(value);
+        return zig.reinterpretCast(Stats, value);
     }
 
     pub inline fn toC(self: Stats) c.WWISEC_AK_TempAlloc_Stats {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AK_TempAlloc_Stats, self);
     }
 
     comptime {
@@ -40,11 +40,11 @@ pub const InitSettings = extern struct {
     debug_standalone_allocs: bool = false,
 
     pub inline fn fromC(value: c.WWISEC_AK_TempAlloc_InitSettings) InitSettings {
-        return @bitCast(value);
+        return zig.reinterpretCast(InitSettings, value);
     }
 
     pub inline fn toC(self: InitSettings) c.WWISEC_AK_TempAlloc_InitSettings {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AK_TempAlloc_InitSettings, self);
     }
 
     comptime {
@@ -59,11 +59,19 @@ pub fn getStats(in_type: Type) Stats {
 }
 
 pub fn dumpTempAllocsToFile(fallback_allocator: std.mem.Allocator, in_type: Type, filename: []const u8) !void {
-    var stack_oschar_allocator = zig.stackCharAllocator(fallback_allocator);
-    const allocator = stack_oschar_allocator.get();
+    var stack_oschar: [zig.string_stack_size]u8 = undefined;
+    var stack_oschar_allocator = zig.stackCharAllocator(&stack_oschar, fallback_allocator);
+    const allocator = stack_oschar_allocator.allocator();
 
     const raw_filename = try zig.toOSChar(allocator, filename);
     defer allocator.free(raw_filename);
 
     c.WWISEC_AK_TempAlloc_DumpTempAllocsToFile(@backingInt(in_type), raw_filename);
+}
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
+
+    zig.refWwiseMarshalling(@This());
 }

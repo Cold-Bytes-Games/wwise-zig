@@ -15,11 +15,11 @@ pub const MsgContext = extern struct {
     in_is_bus: bool = false,
 
     pub inline fn fromC(value: c.WWISEC_AK_Monitor_MsgContext) MsgContext {
-        return @bitCast(value);
+        return zig.reinterpretCast(MsgContext, value);
     }
 
     pub inline fn toC(self: MsgContext) c.WWISEC_AK_Monitor_MsgContext {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AK_Monitor_MsgContext, self);
     }
 
     comptime {
@@ -35,11 +35,11 @@ pub const ErrorLevel = packed struct(zig.DefaultEnumType) {
     pub const All = ErrorLevel{ .message = true, .@"error" = true };
 
     pub fn fromC(value: c.WWISEC_AK_Monitor_ErrorLevel) ErrorLevel {
-        return @bitCast(value);
+        return zig.reinterpretCast(ErrorLevel, value);
     }
 
     pub fn toC(self: ErrorLevel) c.WWISEC_AK_Monitor_ErrorLevel {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AK_Monitor_ErrorLevel, self);
     }
 };
 
@@ -303,8 +303,9 @@ pub const PostStringOptionalArgs = struct {
 };
 
 pub fn postString(fallback_allocator: std.mem.Allocator, in_error: []const u8, in_error_level: ErrorLevel, optional_args: PostStringOptionalArgs) zig.WwiseError!void {
-    var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-    var allocator = stack_char_allocator.get();
+    var stack_char: [zig.string_stack_size]u8 = undefined;
+    var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+    var allocator = stack_char_allocator.allocator();
 
     const raw_error = zig.toCString(allocator, in_error) catch return zig.WwiseError.Fail;
     defer allocator.free(raw_error);
@@ -402,4 +403,11 @@ pub inline fn akMonitorStreamMgrTerm() void {
     if (builtin.mode == .debug) {
         monitorStreamMgrTerm();
     }
+}
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
+
+    zig.refWwiseMarshalling(@This());
 }

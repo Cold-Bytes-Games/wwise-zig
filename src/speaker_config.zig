@@ -1,6 +1,7 @@
 const c = @import("wwise_c");
 const enums = @import("enums.zig");
 const std = @import("std");
+const zig = @import("zig.zig");
 
 // NOTE: Please sync this with the defines in AkSpeakerConfig.h
 pub const AkSpeakerSetup = packed struct(u20) {
@@ -721,3 +722,10 @@ pub const AkChannelConfig = packed struct(u32) {
         return @bitCast(self);
     }
 };
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
+
+    zig.refWwiseMarshalling(@This());
+}

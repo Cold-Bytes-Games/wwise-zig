@@ -164,11 +164,11 @@ pub const WIN_AkThreadProperties = extern struct {
     stack_size: u32 = 0,
 
     pub inline fn fromC(value: c.WWISEC_WIN_AkThreadProperties) WIN_AkThreadProperties {
-        return @bitCast(value);
+        return zig.reinterpretCast(WIN_AkThreadProperties, value);
     }
 
     pub inline fn toC(self: WIN_AkThreadProperties) c.WWISEC_WIN_AkThreadProperties {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_WIN_AkThreadProperties, self);
     }
 
     comptime {
@@ -183,11 +183,11 @@ pub const POSIX_AkThreadProperties = extern struct {
     affinity_mask: u32 = 0,
 
     pub inline fn fromC(value: c.WWISEC_POSIX_AkThreadProperties) POSIX_AkThreadProperties {
-        return @bitCast(value);
+        return zig.reinterpretCast(POSIX_AkThreadProperties, value);
     }
 
     pub inline fn toC(self: POSIX_AkThreadProperties) c.WWISEC_POSIX_AkThreadProperties {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_POSIX_AkThreadProperties, self);
     }
 
     comptime {
@@ -215,11 +215,11 @@ pub const WIN_AkPlatformInitSettings = extern struct {
     max_system_audio_objects: u32 = 0,
 
     pub inline fn fromC(value: c.WWISEC_WIN_AkPlatformInitSettings) WIN_AkPlatformInitSettings {
-        return @bitCast(value);
+        return zig.reinterpretCast(WIN_AkPlatformInitSettings, value);
     }
 
     pub inline fn toC(self: WIN_AkPlatformInitSettings) c.WWISEC_WIN_AkPlatformInitSettings {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_WIN_AkPlatformInitSettings, self);
     }
 
     comptime {
@@ -254,11 +254,11 @@ pub const LINUX_AkPlatformInitSettings = extern struct {
     sample_type: typedefs.AkDataTypeID = 0,
 
     pub inline fn fromC(value: c.WWISEC_LINUX_AkPlatformInitSettings) LINUX_AkPlatformInitSettings {
-        return @bitCast(value);
+        return zig.reinterpretCast(LINUX_AkPlatformInitSettings, value);
     }
 
     pub inline fn toC(self: LINUX_AkPlatformInitSettings) c.WWISEC_LINUX_AkPlatformInitSettings {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_LINUX_AkPlatformInitSettings, self);
     }
 
     comptime {
@@ -296,11 +296,11 @@ pub const MACOSX_AkPlatformInitSettings = extern struct {
     verbose_system_output: bool = false,
 
     pub inline fn fromC(value: c.WWISEC_MACOSX_AkPlatformInitSettings) MACOSX_AkPlatformInitSettings {
-        return @bitCast(value);
+        return zig.reinterpretCast(MACOSX_AkPlatformInitSettings, value);
     }
 
     pub inline fn toC(self: MACOSX_AkPlatformInitSettings) c.WWISEC_MACOSX_AkPlatformInitSettings {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_MACOSX_AkPlatformInitSettings, self);
     }
 
     comptime {
@@ -356,11 +356,11 @@ pub const IOS_AkAudioSessionProperties = extern struct {
     audio_session_behavior: IOS_AkAudioSessionBehaviorOptions = .suspend_in_background,
 
     pub inline fn fromC(value: c.WWISEC_IOS_AkAudioSessionProperties) IOS_AkAudioSessionProperties {
-        return @bitCast(value);
+        return zig.reinterpretCast(IOS_AkAudioSessionProperties, value);
     }
 
     pub inline fn toC(self: IOS_AkAudioSessionProperties) c.WWISEC_IOS_AkAudioSessionProperties {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_IOS_AkAudioSessionProperties, self);
     }
 
     comptime {
@@ -396,11 +396,11 @@ pub const IOS_AkAudioCallbacks = extern struct {
     interruption_callback_cookie: ?*anyopaque = null,
 
     pub inline fn fromC(value: c.WWISEC_IOS_AkAudioCallbacks) IOS_AkAudioCallbacks {
-        return @bitCast(value);
+        return zig.reinterpretCast(IOS_AkAudioCallbacks, value);
     }
 
     pub inline fn toC(self: IOS_AkAudioCallbacks) c.WWISEC_IOS_AkAudioCallbacks {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_IOS_AkAudioCallbacks, self);
     }
 
     comptime {
@@ -422,11 +422,11 @@ pub const IOS_AkPlatformInitSettings = extern struct {
     verbose_system_output: bool = false,
 
     pub inline fn fromC(value: c.WWISEC_IOS_AkPlatformInitSettings) IOS_AkPlatformInitSettings {
-        return @bitCast(value);
+        return zig.reinterpretCast(IOS_AkPlatformInitSettings, value);
     }
 
     pub inline fn toC(self: IOS_AkPlatformInitSettings) c.WWISEC_IOS_AkPlatformInitSettings {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_IOS_AkPlatformInitSettings, self);
     }
 
     comptime {
@@ -476,14 +476,21 @@ pub const ANDROID_AkPlatformInitSettings = extern struct {
     verbose_sink: bool = false,
 
     pub inline fn fromC(value: c.WWISEC_ANDROID_AkPlatformInitSettings) ANDROID_AkPlatformInitSettings {
-        return @bitCast(value);
+        return zig.reinterpretCast(ANDROID_AkPlatformInitSettings, value);
     }
 
     pub inline fn toC(self: ANDROID_AkPlatformInitSettings) c.WWISEC_ANDROID_AkPlatformInitSettings {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_ANDROID_AkPlatformInitSettings, self);
     }
 
     comptime {
         std.debug.assert(@sizeOf(ANDROID_AkPlatformInitSettings) == @sizeOf(c.WWISEC_ANDROID_AkPlatformInitSettings));
     }
 };
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
+
+    zig.refWwiseMarshalling(@This());
+}

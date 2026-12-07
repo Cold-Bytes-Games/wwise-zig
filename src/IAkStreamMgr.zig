@@ -43,11 +43,11 @@ pub const AkFileSystemFlags = extern struct {
     directory_hash: u32 = constants.AK_INVALID_UNIQUE_ID,
 
     pub fn fromC(value: c.WWISEC_AkFileSystemFlags) AkFileSystemFlags {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkFileSystemFlags, value);
     }
 
     pub fn toC(self: AkFileSystemFlags) c.WWISEC_AkFileSystemFlags {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AkFileSystemFlags, self);
     }
 
     comptime {
@@ -63,11 +63,11 @@ pub const NativeAkStreamInfo = extern struct {
     is_language_specific: bool = false,
 
     pub fn fromC(value: c.WWISEC_AkStreamInfo) NativeAkStreamInfo {
-        return @bitCast(value);
+        return zig.reinterpretCast(NativeAkStreamInfo, value);
     }
 
     pub fn toC(self: NativeAkStreamInfo) c.WWISEC_AkStreamInfo {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AkStreamInfo, self);
     }
 
     comptime {
@@ -115,11 +115,11 @@ pub const AkAutoStmHeuristics = extern struct {
     priority: typedefs.AkPriority = 0,
 
     pub fn fromC(value: c.WWISEC_AkAutoStmHeuristics) AkAutoStmHeuristics {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkAutoStmHeuristics, value);
     }
 
     pub fn toC(self: AkAutoStmHeuristics) c.WWISEC_AkAutoStmHeuristics {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AkAutoStmHeuristics, self);
     }
 
     comptime {
@@ -133,11 +133,11 @@ pub const AkAutoStmBufSettings = extern struct {
     block_size: u32 = 0,
 
     pub inline fn fromC(value: c.WWISEC_AkAutoStmBufSettings) AkAutoStmBufSettings {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkAutoStmBufSettings, value);
     }
 
     pub inline fn toC(self: AkAutoStmBufSettings) c.WWISEC_AkAutoStmBufSettings {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AkAutoStmBufSettings, self);
     }
 
     comptime {
@@ -149,7 +149,7 @@ pub const NativeAkDeviceDesc = extern struct {
     device_id: typedefs.AkDeviceID = 0,
     can_write: bool = false,
     can_read: bool = false,
-    device_name: [AK_MONITOR_DEVICENAME_MAXLENGTH]platform_types.AkUtf16 = undefined,
+    device_name: [AK_MONITOR_DEVICENAME_MAXLENGTH]platform_types.AkUtf16 = @splat(0),
     string_size: u32 = 0,
 
     comptime {
@@ -163,6 +163,8 @@ pub const AkDeviceDesc = struct {
     can_read: bool = false,
     device_name: []const u8 = "",
 
+    pub const IGNORE_MARSHALL_REF = true;
+
     pub fn fromC(value: *const NativeAkDeviceDesc, allocator: std.mem.Allocator) !AkDeviceDesc {
         return .{
             .device_id = value.device_id,
@@ -173,7 +175,7 @@ pub const AkDeviceDesc = struct {
     }
 
     pub fn toC(self: AkDeviceDesc) !NativeAkDeviceDesc {
-        var result: NativeAkDeviceDesc = undefined;
+        var result: NativeAkDeviceDesc = .{};
 
         result.device_id = self.device_id;
         result.can_write = self.can_write;
@@ -206,11 +208,11 @@ pub const AkDeviceData = extern struct {
     cache_pinned_bytes: u32 = 0,
 
     pub inline fn fromC(value: c.WWISEC_AkDeviceData) AkDeviceData {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkDeviceData, value);
     }
 
     pub inline fn toC(self: AkDeviceData) c.WWISEC_AkDeviceData {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AkDeviceData, self);
     }
 
     comptime {
@@ -229,11 +231,11 @@ pub const NativeAkStreamRecord = extern struct {
     is_caching_stream: bool = false,
 
     pub inline fn fromC(value: c.WWISEC_AkStreamRecord) AkDeviceData {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkDeviceData, value);
     }
 
     pub inline fn toC(self: AkDeviceData) c.WWISEC_AkStreamRecord {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AkStreamRecord, self);
     }
 
     comptime {
@@ -249,6 +251,8 @@ pub const AkStreamRecord = struct {
     file_size: u64 = 0,
     is_auto_stream: bool = false,
     is_caching_stream: bool = false,
+
+    pub const IGNORE_MARSHALL_REF = true;
 
     pub fn deinit(self: AkStreamRecord, allocator: std.mem.Allocator) void {
         allocator.free(self.stream_name);
@@ -284,9 +288,9 @@ pub const AkStreamRecord = struct {
 };
 
 pub const AkStreamData = extern struct {
-    stream_id: u32 = 0,
+    stream_id: u32 align(4) = 0,
     priority: u32 = 0,
-    file_position: u64 = 0,
+    file_position: u64 align(4) = 0,
     target_buffering_size: u32 = 0,
     virtual_buffering_size: u32 = 0,
     buffered_size: u32 = 0,
@@ -297,11 +301,11 @@ pub const AkStreamData = extern struct {
     active: bool = false,
 
     pub inline fn fromC(value: c.WWISEC_AkStreamData) AkStreamData {
-        return @bitCast(value);
+        return zig.reinterpretCast(AkStreamData, value);
     }
 
     pub inline fn toC(self: AkStreamData) c.WWISEC_AkStreamData {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AkStreamData, self);
     }
 
     comptime {
@@ -516,8 +520,9 @@ pub const IAkStdStream = opaque {
     }
 
     pub fn setStreamName(self: *IAkStdStream, fallback_allocator: std.mem.Allocator, stream_name: []const u8) zig.WwiseError!void {
-        var stack_oschar_allocator = zig.stackCharAllocator(fallback_allocator);
-        var allocator = stack_oschar_allocator.get();
+        var stack_oschar: [zig.string_stack_size]u8 = undefined;
+        var stack_oschar_allocator = zig.stackCharAllocator(&stack_oschar, fallback_allocator);
+        var allocator = stack_oschar_allocator.allocator();
 
         const raw_stream_name = zig.toOSChar(allocator, stream_name) catch return zig.WwiseError.Fail;
         defer allocator.free(raw_stream_name);
@@ -652,8 +657,9 @@ pub const IAkAutoStream = opaque {
     }
 
     pub fn setStreamName(self: *IAkAutoStream, fallback_allocator: std.mem.Allocator, stream_name: []const u8) zig.WwiseError!void {
-        var stack_oschar_allocator = zig.stackCharAllocator(fallback_allocator);
-        var allocator = stack_oschar_allocator.get();
+        var stack_oschar: [zig.string_stack_size]u8 = undefined;
+        var stack_oschar_allocator = zig.stackCharAllocator(&stack_oschar, fallback_allocator);
+        var allocator = stack_oschar_allocator.allocator();
 
         const raw_stream_name = zig.toOSChar(allocator, stream_name) catch return zig.WwiseError.Fail;
         defer allocator.free(raw_stream_name);
@@ -804,8 +810,10 @@ pub const IAkStreamMgr = opaque {
         out_stream: *?*IAkStdStream,
         in_sync_open: bool,
     ) zig.WwiseError!void {
-        var stack_char_allocator = zig.stackCharAllocator(fallback_allocator);
-        const char_allocator = stack_char_allocator.get();
+        var stack_char: [zig.string_stack_size]u8 = undefined;
+        var stack_char_allocator = zig.stackCharAllocator(&stack_char, fallback_allocator);
+        const char_allocator = stack_char_allocator.allocator();
+
         var area_allocator = std.heap.ArenaAllocator.init(char_allocator);
         defer area_allocator.deinit();
 
@@ -977,3 +985,10 @@ pub const IAkStreamMgr = opaque {
         return @ptrCast(@alignCast(c.WWISEC_AK_IAkStreamMgr_Get()));
     }
 };
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
+
+    zig.refWwiseMarshalling(@This());
+}

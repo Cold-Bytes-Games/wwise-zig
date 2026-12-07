@@ -9,11 +9,11 @@ pub const InitSettings = extern struct {
     thread_worker_properties: ?[*]settings.AkThreadProperties = null,
 
     pub fn fromC(value: c.WWISEC_AK_JobWorkerMgr_InitSettings) InitSettings {
-        return @bitCast(value);
+        return zig.reinterpretCast(InitSettings, value);
     }
 
     pub fn toC(self: InitSettings) c.WWISEC_AK_JobWorkerMgr_InitSettings {
-        return @bitCast(self);
+        return zig.reinterpretCast(c.WWISEC_AK_JobWorkerMgr_InitSettings, self);
     }
 
     pub fn getJobMgrSettings(self: *InitSettings) settings.AkJobMgrSettings {
@@ -39,4 +39,11 @@ pub fn initWorkers(in_impl_init_settings: *const InitSettings) zig.WwiseError!vo
 
 pub fn termWorkers() void {
     c.WWISEC_AK_JobWorkerMgr_TermWorkers();
+}
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
+
+    zig.refWwiseMarshalling(@This());
 }

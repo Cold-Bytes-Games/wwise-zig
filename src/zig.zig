@@ -216,3 +216,70 @@ pub inline fn reinterpretCast(comptime Target: type, source: anytype) Target {
     const target_ptr: *const Target = @ptrCast(&source);
     return target_ptr.*;
 }
+
+comptime {
+    @setEvalBranchQuota(5000);
+    @import("std").testing.refAllDecls(@This());
+}
+
+pub fn refWwiseMarshalling(comptime T: type) void {
+    inline for (comptime std.meta.declarations(T)) |declaration_name| {
+        const declaration = @field(T, declaration_name);
+
+        if (@TypeOf(declaration) == type) {
+            const declaration_type_info = @typeInfo(declaration);
+
+            switch (declaration_type_info) {
+                .@"struct" => |struct_info| {
+                    if (@hasDecl(declaration, "IGNORE_MARSHALL_REF")) {
+                        continue;
+                    }
+
+                    refWwiseMarshallingDeclarations(declaration, struct_info.decl_names);
+                },
+                .@"enum" => |enum_info| {
+                    refWwiseMarshallingDeclarations(declaration, enum_info.decl_names);
+                },
+                else => {},
+            }
+        }
+    }
+}
+
+fn refWwiseMarshallingDeclarations(comptime sub_type: type, decl_names: []const [:0]const u8) void {
+    inline for (0..decl_names.len) |decl_index| {
+        if (std.mem.eql(u8, decl_names[decl_index], "fromC")) {
+            const fn_type = @TypeOf(@field(sub_type, decl_names[decl_index]));
+            const fn_type_info = @typeInfo(fn_type).@"fn";
+
+            if (fn_type_info.param_types.len != 1) {
+                continue;
+            }
+
+            if (fn_type_info.param_types[0]) |first_param_type| {
+                if (@typeInfo(first_param_type) == .optional) {
+                    const fake_c_value: first_param_type = null;
+                    const converted = sub_type.fromC(fake_c_value);
+                    _ = converted;
+                } else {
+                    const fake_c_value: first_param_type = undefined;
+                    const converted = sub_type.fromC(fake_c_value);
+                    _ = converted;
+                }
+            }
+        } else if (std.mem.eql(u8, decl_names[decl_index], "toC")) {
+            const fn_type = @TypeOf(@field(sub_type, decl_names[decl_index]));
+            const fn_type_info = @typeInfo(fn_type).@"fn";
+
+            if (fn_type_info.param_types.len != 1) {
+                continue;
+            }
+
+            if (fn_type_info.param_types[0]) |first_param_type| {
+                const fake_zig_value: first_param_type = undefined;
+                const converted = fake_zig_value.toC();
+                _ = converted;
+            }
+        }
+    }
+}
