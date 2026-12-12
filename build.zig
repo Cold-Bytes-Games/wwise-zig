@@ -2,7 +2,6 @@ const std = @import("std");
 const builtin = @import("builtin");
 
 const StaticPluginBuilder = @import("build/StaticPluginBuilder.zig");
-const WwiseIDBuilder = @import("build/WwiseIDBuilder.zig");
 
 const WwisePlatform = @import("src/wwise_platform.zig").WwisePlatform;
 
